@@ -111,6 +111,7 @@ fieldset{border:0;padding:0;margin:0}
 .cols .peg{width:44px;height:44px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts .btn{flex:1 1 auto;padding-inline:14px}.acts .quiet{min-height:52px;border-radius:14px}
 .off{opacity:.3}.hide .off{opacity:.5}.off::after{content:"";position:absolute;inset:-3px;background:linear-gradient(45deg,#0000 46%,#fff 46% 54%,#0000 54%)}.off:disabled{cursor:default}
+.gone{opacity:.25}
 .tip{font-size:16px;text-align:center}
 .acts .quiet{color:#e6f1ff;border:2px solid #40659f}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;padding:8px 6px 2px;color:#cfe0f7}
@@ -157,7 +158,7 @@ dialog ul{margin:0;padding-left:20px;display:grid;gap:8px}
 <li>Gezählt wird nur, was fair ist: Beide müssen gleich oft geraten haben. Eine einzelne Runde am Schluss fällt weg.</li>
 </ul>
 <h2>Farben ausblenden</h2>
-<p>Mit „Ausblenden“ streichst du Farben, die nicht vorkommen können. Das ist deine private Notiz und jederzeit rückgängig zu machen.</p>
+<p>Mit „Ausblenden“ streichst du Farben, die nicht vorkommen können. Auch in deinen bisherigen Versuchen werden sie blass. Das ist deine private Notiz und jederzeit rückgängig zu machen.</p>
 <p>Allein denkt sich der Computer jeden Code aus. Dein Rekord ist die kleinste Zahl an Versuchen.</p>
 <button class="btn" data-a="close">Verstanden</button>
 </div></dialog>
@@ -277,7 +278,7 @@ const nm=s=>R.docs[s]?.name||"Deine Mitspielerin";
 const peg=(c,tag="span",at="",cls="")=>{const f=c!=null&&c!=="",k=f?COL[c]:null;return`<${tag} class="peg ${f?"f":""} ${cls}" ${f?`style="--c:${k[1]};--t:${k[2]}"`:""} ${at}>${f&&sym?+c+1:""}</${tag}>`};
 const pins=(h,n)=>{const a=[...Array(h?h[0]:0).fill("x"),...Array(h?h[1]:0).fill("o")];while(a.length<n)a.push("");return`<div class="fb" style="--k:${n>4?3:2}" ${h?`role="img" aria-label="${h[0]} am richtigen Platz, ${h[1]} richtige Farbe am falschen Platz"`:'aria-hidden="true"'}>${a.map(x=>`<i class="${x}"></i>`).join("")}</div>`};
 const names=s=>[...s].map(c=>COL[c][0]).join(", ");
-const line=(no,s,h,n,cls="")=>`<div class="line ${cls}"><span class="no">${no}</span><div class="pegs" ${s?`role="img" aria-label="${names(s)}"`:""}>${Array.from({length:n},(_,i)=>peg(s?s[i]:null)).join("")}</div>${pins(h,n)}</div>`;
+const line=(no,s,h,n,cls="",hid=[])=>`<div class="line ${cls}"><span class="no">${no}</span><div class="pegs" ${s?`role="img" aria-label="${names(s)}"`:""}>${Array.from({length:n},(_,i)=>peg(s?s[i]:null,"span","",s&&hid.includes(+s[i])?"gone":"")).join("")}</div>${pins(h,n)}</div>`;
 
 function net(){const e=$("net");if(!e||!R||R.docs.A?.o.solo)return;const up=R.links.some(l=>l.up);
  e.textContent=!up?"Verbindung wird aufgebaut …":R.me&&!sent()?"Wird gesendet …":""}
@@ -344,11 +345,11 @@ function game(){
  else if(guessing){h="Du bist dran";const l=x.hints.at(-1);t=l?`Letzter Versuch: ${l[0]} am richtigen Platz, ${l[1]} richtige Farbe am falschen Platz.`:`Du hast ${o.tries} Versuche.`;title="Du bist dran"}
  else{h=ok?`${esc(nm(you))} denkt sich einen Code aus`:"Lade jemanden ein";t=ok?"Sobald der Code steht, darfst du raten.":"Die andere Person denkt sich den ersten Code aus."}
  const n=o.pos,d=R.draft,full=d.filter(c=>c!=null).length===n;
- const slots=`<div class="pegs">${Array.from({length:n},(_,i)=>peg(d[i],"button",`id="s${i}" data-a="slot" data-i="${i}" aria-label="Platz ${i+1}: ${d[i]!=null?COL[d[i]][0]+", antippen zum Leeren":"leer"}"`,i===R.sel?"sel":"")).join("")}</div>`;
+ if(!guessing)R.hm=false;const hid=guessing?hidden(cur):[],hm=R.hm;
+ const slots=`<div class="pegs">${Array.from({length:n},(_,i)=>peg(d[i],"button",`id="s${i}" data-a="slot" data-i="${i}" aria-label="Platz ${i+1}: ${d[i]!=null?COL[d[i]][0]+", antippen zum Leeren":"leer"}"`,(i===R.sel?"sel ":"")+(d[i]!=null&&hid.includes(d[i])?"gone":""))).join("")}</div>`;
  const top=making?`<div class="line top"><span></span>${slots}<span></span></div>`:(x.over||fin||mk)&&x.code?line("",x.code,null,n,"top").replace(/<div class="fb"[\s\S]*$/,"<span></span></div>")
   :`<div class="line top"><span></span><div class="pegs" role="img" aria-label="Geheimer Code">${Array(n).fill('<span class="peg hid">?</span>').join("")}</div><span></span></div>`;
- let rows="";for(let i=0;i<o.tries;i++){rows+=i<x.g.length?line(i+1,x.g[i],x.hints[i],n):i===x.g.length&&guessing?`<div class="line now"><span class="no">${i+1}</span>${slots}${pins(null,n)}</div>`:line(i+1,null,null,n,"wait")}
- if(!guessing)R.hm=false;const hid=guessing?hidden(cur):[],hm=R.hm;
+ let rows="";for(let i=0;i<o.tries;i++){rows+=i<x.g.length?line(i+1,x.g[i],x.hints[i],n,"",hid):i===x.g.length&&guessing?`<div class="line now"><span class="no">${i+1}</span>${slots}${pins(null,n)}</div>`:line(i+1,null,null,n,"wait")}
  const tray=input?`<div class="tray ${hm?"hide":""}">${hm?`<p class="tip" role="status">Tippe auf eine Farbe, um sie aus- oder wieder einzublenden.</p>`:""}<div class="cols" style="--k:${o.cols>6?4:6}">${COL.slice(0,o.cols).map((c,i)=>peg(i,"button",`id="c${i}" data-a="col" data-c="${i}" aria-label="${c[0]}${hid.includes(i)?", ausgeblendet":""}" ${hm?`aria-pressed="${hid.includes(i)}"`:hid.includes(i)?"disabled":""}`,hid.includes(i)?"off":"")).join("")}</div><div class="acts">${hm?`${hid.length?`<button class="quiet" id="hall" data-a="showall">Alle einblenden</button>`:""}<button class="btn" id="hmode" data-a="hmode">Fertig</button>`:`<button class="quiet" id="clr" data-a="clear">Leeren</button>${guessing?`<button class="quiet" id="hmode" data-a="hmode">Ausblenden</button>`:""}<button class="btn" id="go" data-a="go" ${full?"":"disabled"}>${making?"Code festlegen":"Prüfen"}</button>`}</div></div>`:"";
  const invite=ok?"":`<div class="panel extra"><h2>Mitspieler einladen</h2><p>Schick diesen Link. Wer ihn öffnet, spielt mit.</p><div class="linkbox">${esc(shareUrl())}</div><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Knackst du meinen Farbcode? Spiel mit mir Mastermind: "+shareUrl())}">Per WhatsApp</a><button class="btn alt" id="copy" data-a="copy">Link kopieren</button></div></div>`;
  const sc=s=>`<div>${s===me?"":`<span class="dot ${on?"on":""}" role="img" aria-label="${on?"online":"nicht online"}"></span>`}<span class="n">${s===me?"Du":ok?esc(nm(s)):"Noch frei"}</span><b aria-label="${p[s]} Punkte">${p[s]}</b><span class="small">Pkt.</span></div>`;
@@ -413,7 +414,7 @@ document.addEventListener("submit",e=>{e.preventDefault();
 function route(){const id=location.hash.slice(1),old=V;V=["zu-zweit","allein","link"].includes(id)?id:"";$("menu").close();$("rules").close();if(V!==old||!id)scrollTo(0,0);if(/^[0-9a-f]{32}$/.test(id)){if(R?.id!==id)enter(id)}else{if(R){hello(false,false);const l=R.links;setTimeout(()=>l.forEach(x=>x.close()),300)}R=null;render()}}
 addEventListener("hashchange",route);route();
 /* Neue Version vorhanden? Dann beim Öffnen der App von selbst neu laden. */
-const VERSION="6";
+const VERSION="7";
 async function update(){if(document.hidden||document.activeElement?.tagName==="INPUT")return;try{const q=await fetch("version.txt",{cache:"no-store"});if(!q.ok)return;const v=(await q.text()).trim();if(v&&v!==VERSION&&sessionStorage.getItem("mm:up")!==v){sessionStorage.setItem("mm:up",v);await fetch("./",{cache:"reload"});location.reload()}}catch{}}
 update();document.addEventListener("visibilitychange",update);
 }
