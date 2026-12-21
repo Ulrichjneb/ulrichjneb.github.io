@@ -109,7 +109,9 @@ fieldset{border:0;padding:0;margin:0}
 .tray{position:sticky;bottom:0;margin:10px -14px -14px;padding:12px 14px max(14px,env(safe-area-inset-bottom));background:#1a3565;border-radius:0 0 26px 26px;display:grid;gap:12px;box-shadow:0 -4px 10px #0005}
 .cols{display:grid;grid-template-columns:repeat(var(--k),44px);justify-content:space-between;gap:8px}
 .cols .peg{width:44px;height:44px}
-.acts{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.acts .btn{flex:1 1 auto;padding-inline:14px}.acts .quiet{min-height:52px;border-radius:14px}
+.off{opacity:.3}.hide .off{opacity:.5}.off::after{content:"";position:absolute;inset:-3px;background:linear-gradient(45deg,#0000 46%,#fff 46% 54%,#0000 54%)}.off:disabled{cursor:default}
+.tip{font-size:16px;text-align:center}
 .acts .quiet{color:#e6f1ff;border:2px solid #40659f}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;padding:8px 6px 2px;color:#cfe0f7}
 .key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;background:#fff}
@@ -154,6 +156,8 @@ dialog ul{margin:0;padding-left:20px;display:grid;gap:8px}
 <li>Nicht geknackt oder aufgegeben: alle Versuche plus 1 Strafpunkt, bei 10 Versuchen also 11 Punkte.</li>
 <li>Gezählt wird nur, was fair ist: Beide müssen gleich oft geraten haben. Eine einzelne Runde am Schluss fällt weg.</li>
 </ul>
+<h2>Farben ausblenden</h2>
+<p>Mit „Ausblenden“ streichst du Farben, die nicht vorkommen können. Das ist deine private Notiz und jederzeit rückgängig zu machen.</p>
 <p>Allein denkt sich der Computer jeden Code aus. Dein Rekord ist die kleinste Zahl an Versuchen.</p>
 <button class="btn" data-a="close">Verstanden</button>
 </div></dialog>
@@ -211,12 +215,13 @@ let R=null; // aktueller Raum
 let sym=load("mm:sym",false);
 const hex=b=>[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
 const sha=async s=>new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(s)));
-const saveRoom=()=>{if(!R?.me)return;store("mm:g:"+R.id,{me:R.me,docs:R.docs,seen:R.seen,draft:R.draft,t:R.t})};
+const saveRoom=()=>{if(!R?.me)return;store("mm:g:"+R.id,{me:R.me,docs:R.docs,seen:R.seen,draft:R.draft,hid:R.hid,t:R.t})};
 
 async function enter(id,fresh){
  R?.links.forEach(l=>l.close());
  const s=fresh||load("mm:g:"+id,null)||{docs:{},seen:0,draft:[]};
- const r=R={id,me:s.me||null,docs:s.docs||{},seen:s.seen||0,draft:s.draft||[],t:s.t||Date.now(),sel:0,links:[],peer:0,late:false};
+ const r=R={id,me:s.me||null,docs:s.docs||{},seen:s.seen||0,draft:s.draft||[],hid:s.hid||null,hm:false,t:s.t||Date.now(),sel:0,links:[],peer:0,late:false};
+ for(let i=0,n=r.docs.A?.o.pos||0;i<n;i++)if(r.draft[i]==null){r.sel=i;break}
  if(fresh)saveRoom();
  if(r.docs.A?.o.solo){deal();render();return}
  render();
@@ -264,6 +269,8 @@ const current=()=>matches().cur;
 const cost=x=>x.won?x.g.length:opt().tries+1;
 /* p: alle fertigen Runden, q: nur volle Durchgänge (beide haben gleich oft geraten), n: deren Anzahl */
 function tally(s,e){const p={A:0,B:0},q={A:0,B:0};let n=0,extra=false;for(let r=s;r<=e;r+=2){const a=round(r),b=r+1<=e?round(r+1):null;for(const x of[a,b])if(x?.over)p[x.b]+=cost(x);if(a.over&&b?.over){n++;q[a.b]+=cost(a);q[b.b]+=cost(b)}else if(a.over)extra=true}return{p,q,n,extra,lead:!n||q.A===q.B?null:q.A<q.B?"A":"B"}}
+/* Private Notiz: ausgeblendete Farben der laufenden Runde. Bleibt nur auf diesem Gerät. */
+const hidden=r=>R.hid?.r===r?R.hid.c:[];
 const nm=s=>R.docs[s]?.name||"Deine Mitspielerin";
 
 /* ---------- Darstellung ---------- */
@@ -341,7 +348,8 @@ function game(){
  const top=making?`<div class="line top"><span></span>${slots}<span></span></div>`:(x.over||fin||mk)&&x.code?line("",x.code,null,n,"top").replace(/<div class="fb"[\s\S]*$/,"<span></span></div>")
   :`<div class="line top"><span></span><div class="pegs" role="img" aria-label="Geheimer Code">${Array(n).fill('<span class="peg hid">?</span>').join("")}</div><span></span></div>`;
  let rows="";for(let i=0;i<o.tries;i++){rows+=i<x.g.length?line(i+1,x.g[i],x.hints[i],n):i===x.g.length&&guessing?`<div class="line now"><span class="no">${i+1}</span>${slots}${pins(null,n)}</div>`:line(i+1,null,null,n,"wait")}
- const tray=input?`<div class="tray"><div class="cols" style="--k:${o.cols>6?4:6}">${COL.slice(0,o.cols).map((c,i)=>peg(i,"button",`id="c${i}" data-a="col" data-c="${i}" aria-label="${c[0]}"`)).join("")}</div><div class="acts"><button class="quiet" id="clr" data-a="clear">Leeren</button><button class="btn" id="go" data-a="go" ${full?"":"disabled"}>${making?"Code festlegen":"Versuch prüfen"}</button></div></div>`:"";
+ if(!guessing)R.hm=false;const hid=guessing?hidden(cur):[],hm=R.hm;
+ const tray=input?`<div class="tray ${hm?"hide":""}">${hm?`<p class="tip" role="status">Tippe auf eine Farbe, um sie aus- oder wieder einzublenden.</p>`:""}<div class="cols" style="--k:${o.cols>6?4:6}">${COL.slice(0,o.cols).map((c,i)=>peg(i,"button",`id="c${i}" data-a="col" data-c="${i}" aria-label="${c[0]}${hid.includes(i)?", ausgeblendet":""}" ${hm?`aria-pressed="${hid.includes(i)}"`:hid.includes(i)?"disabled":""}`,hid.includes(i)?"off":"")).join("")}</div><div class="acts">${hm?`${hid.length?`<button class="quiet" id="hall" data-a="showall">Alle einblenden</button>`:""}<button class="btn" id="hmode" data-a="hmode">Fertig</button>`:`<button class="quiet" id="clr" data-a="clear">Leeren</button>${guessing?`<button class="quiet" id="hmode" data-a="hmode">Ausblenden</button>`:""}<button class="btn" id="go" data-a="go" ${full?"":"disabled"}>${making?"Code festlegen":"Prüfen"}</button>`}</div></div>`:"";
  const invite=ok?"":`<div class="panel extra"><h2>Mitspieler einladen</h2><p>Schick diesen Link. Wer ihn öffnet, spielt mit.</p><div class="linkbox">${esc(shareUrl())}</div><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Knackst du meinen Farbcode? Spiel mit mir Mastermind: "+shareUrl())}">Per WhatsApp</a><button class="btn alt" id="copy" data-a="copy">Link kopieren</button></div></div>`;
  const sc=s=>`<div>${s===me?"":`<span class="dot ${on?"on":""}" role="img" aria-label="${on?"online":"nicht online"}"></span>`}<span class="n">${s===me?"Du":ok?esc(nm(s)):"Noch frei"}</span><b aria-label="${p[s]} Punkte">${p[s]}</b><span class="small">Pkt.</span></div>`;
  let best=0,won=0,all=0;if(o.solo)for(let i=0;;i++){const y=round(i);if(!y.over)break;all++;if(y.won){won++;best=Math.min(best||99,y.g.length)}}
@@ -379,7 +387,11 @@ const act={
  del(e){if(e.dataset.sure){try{localStorage.removeItem("mm:g:"+e.dataset.id)}catch{}render()}else{e.dataset.sure=1;e.textContent="Wirklich?"}},
  iam(e){R.me=e.dataset.s;R.seen=current();saveRoom();render();hello(true)},
  slot(e){const i=+e.dataset.i;if(R.draft[i]!=null)R.draft[i]=null;R.sel=i;saveRoom();render()},
- col(e){const c=+e.dataset.c,n=opt().pos,x=round(Math.min(R.seen,current()));
+ hmode(){R.hm=!R.hm;render()},
+ showall(){R.hid=null;saveRoom();render()},
+ col(e){const c=+e.dataset.c;
+  if(R.hm){const k=current(),h=hidden(k);R.hid={r:k,c:h.includes(c)?h.filter(y=>y!==c):[...h,c]};saveRoom();render();return}
+  const n=opt().pos,x=round(Math.min(R.seen,current()));
   if(!x.code&&!opt().dup){const j=R.draft.indexOf(c);if(j>=0)R.draft[j]=null}
   R.draft[R.sel]=c;for(let k=1;k<=n;k++){const i=(R.sel+k)%n;if(R.draft[i]==null){R.sel=i;break}}saveRoom();render()},
  clear(){R.draft=[];R.sel=0;saveRoom();render()},
@@ -401,7 +413,7 @@ document.addEventListener("submit",e=>{e.preventDefault();
 function route(){const id=location.hash.slice(1),old=V;V=["zu-zweit","allein","link"].includes(id)?id:"";$("menu").close();$("rules").close();if(V!==old||!id)scrollTo(0,0);if(/^[0-9a-f]{32}$/.test(id)){if(R?.id!==id)enter(id)}else{if(R){hello(false,false);const l=R.links;setTimeout(()=>l.forEach(x=>x.close()),300)}R=null;render()}}
 addEventListener("hashchange",route);route();
 /* Neue Version vorhanden? Dann beim Öffnen der App von selbst neu laden. */
-const VERSION="5";
+const VERSION="6";
 async function update(){if(document.hidden||document.activeElement?.tagName==="INPUT")return;try{const q=await fetch("version.txt",{cache:"no-store"});if(!q.ok)return;const v=(await q.text()).trim();if(v&&v!==VERSION&&sessionStorage.getItem("mm:up")!==v){sessionStorage.setItem("mm:up",v);await fetch("./",{cache:"reload"});location.reload()}}catch{}}
 update();document.addEventListener("visibilitychange",update);
 }
