@@ -55,6 +55,7 @@ fieldset{border:0;padding:0;margin:0}
 .games li{display:flex;gap:8px;align-items:center}
 .games a{flex:1;background:#d5e9fa;color:inherit;border-radius:12px;padding:12px 14px;text-decoration:none;font-weight:500}
 .small{font-size:15px}
+#new:has(#solo1:checked) .duo{display:none}
 /* Spiel */
 .play{display:grid;gap:16px}
 .status{display:grid;gap:4px}
@@ -122,6 +123,7 @@ dialog ul{margin:0;padding-left:20px;display:grid;gap:8px}
 <div class="ex" id="ex"></div>
 <p>Beispiel: Oben der Code, darunter der Versuch. Rot sitzt richtig. Blau und Gelb kommen vor, aber an anderer Stelle. Violett kommt nicht vor.</p>
 <p>Punkte: Wer den Code gestellt hat, bekommt für jeden Versuch einen Punkt und einen Extrapunkt, wenn er ungelöst bleibt. Danach werden die Rollen getauscht.</p>
+<p>Allein: Der Computer denkt sich jeden Code aus, und du rätst.</p>
 <button class="btn" data-a="close">Verstanden</button>
 </div></dialog>
 <script>
@@ -184,6 +186,7 @@ async function enter(id,fresh){
  const s=fresh||load("mm:g:"+id,null)||{docs:{},seen:0,draft:[]};
  const r=R={id,me:s.me||null,docs:s.docs||{},seen:s.seen||0,draft:s.draft||[],t:s.t||Date.now(),sel:0,links:[],peer:0,late:false};
  if(fresh)saveRoom();
+ if(r.docs.A?.o.solo){deal();render();return}
  render();
  const key=await crypto.subtle.importKey("raw",await sha("key"+id),"AES-GCM",false,["encrypt","decrypt"]);
  const base="mmd/"+hex((await sha("topic"+id)).slice(0,16))+"/";
@@ -217,7 +220,9 @@ addEventListener("pagehide",()=>hello(false,false));
 
 /* ---------- Spielstand, komplett aus den beiden Blättern abgeleitet ---------- */
 const opt=()=>R.docs.A.o;
-const maker=r=>(r%2===0)===(opt().first==="A")?"A":"B";
+/* Allein: der Computer (Blatt B) legt für die aktuelle Runde einen Zufallscode fest, ohne Internet */
+function deal(){const c=Math.min(R.seen,current()),o=opt(),b=R.docs.B.r;if(b[c])return;let s="";while(s.length<o.pos){const x=String(Math.random()*o.cols|0);if(o.dup||!s.includes(x))s+=x}b[c]=s;saveRoom()}
+const maker=r=>opt().solo?"B":(r%2===0)===(opt().first==="A")?"A":"B";
 function round(r){const m=maker(r),b=other(m),code=R.docs[m]?.r[r]||null,g=R.docs[b]?.r[r]||[],hints=code?g.map(x=>score(code,x)):[];
  const won=!!code&&g.at(-1)===code,over=!!code&&(won||g.length>=opt().tries);return{r,m,b,code,g,hints,won,over}}
 const current=()=>{let r=0;while(round(r).over)r++;return r};
@@ -230,7 +235,7 @@ const pins=(h,n)=>{const a=[...Array(h?h[0]:0).fill("x"),...Array(h?h[1]:0).fill
 const names=s=>[...s].map(c=>COL[c][0]).join(", ");
 const line=(no,s,h,n,cls="")=>`<div class="line ${cls}"><span class="no">${no}</span><div class="pegs" ${s?`role="img" aria-label="${names(s)}"`:""}>${Array.from({length:n},(_,i)=>peg(s?s[i]:null)).join("")}</div>${pins(h,n)}</div>`;
 
-function net(){const e=$("net");if(!e||!R)return;const up=R.links.some(l=>l.up);
+function net(){const e=$("net");if(!e||!R||R.docs.A?.o.solo)return;const up=R.links.some(l=>l.up);
  e.textContent=!up?"Verbindung wird aufgebaut …":R.me&&!sent()?"Wird gesendet …":""}
 
 let html="";
@@ -253,12 +258,12 @@ function showRow(){const n=app.querySelector(".now"),t=app.querySelector(".tray"
 const seg=(name,lab,opts,sel)=>`<fieldset><legend>${lab}</legend><div class="seg">${opts.map(([v,t])=>`<label><input type="radio" name="${name}" id="${name}${v}" value="${v}" ${v==sel?"checked":""}><span>${t}</span></label>`).join("")}</div></fieldset>`;
 function home(){
  const list=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("mm:g:")){const g=load(k,null);if(g?.docs?.A)list.push([k.slice(5),g])}}}catch{}
- list.sort((a,b)=>b[1].t-a[1].t);const o=load("mm:o",{pos:4,cols:6,tries:10,first:"A",dup:1});
- return`<div class="home"><div class="hero"><h1>Knackst du den Code?</h1><p>Zu zweit, jeder am eigenen Handy oder Computer. Starte ein Spiel und schick den Link weiter.</p>
+ list.sort((a,b)=>b[1].t-a[1].t);const o=load("mm:o",{pos:4,cols:6,tries:10,first:"A",dup:1});const so=o.solo||0;
+ return`<div class="home"><div class="hero"><h1>Knackst du den Code?</h1><p>Zu zweit, jeder am eigenen Handy oder Computer: Starte ein Spiel und schick den Link weiter. Oder spiel allein gegen den Computer.</p>
  <div class="toy" aria-hidden="true">${line(1,"0213",[1,2],4)}${line(2,"0361",[2,1],4)}${line(3,"0351",[4,0],4)}</div></div>
- <div style="display:grid;gap:16px">${list.length?`<div class="panel"><h2>Weiterspielen</h2><ul class="games">${list.map(([id,g])=>{const n=g.docs[other(g.me)]?.name;return`<li><a href="#${esc(id)}">${n?"Spiel mit "+esc(n):"Wartet auf Mitspieler"}</a><button class="quiet small" data-a="del" data-id="${esc(id)}" aria-label="Spiel ${n?"mit "+esc(n):""} von diesem Gerät entfernen">Entfernen</button></li>`}).join("")}</ul></div>`:""}
- <form id="new"><h2>Neues Spiel</h2><label>Dein Name<input type="text" id="nname" maxlength="20" required autocomplete="given-name" value="${esc(load("mm:name",""))}"></label>
- ${seg("first","Wer denkt sich zuerst den Code aus?",[["A","Ich"],["B","Die andere Person"]],o.first)}
+ <div style="display:grid;gap:16px">${list.length?`<div class="panel"><h2>Weiterspielen</h2><ul class="games">${list.map(([id,g])=>{const n=g.docs[other(g.me)]?.name;return`<li><a href="#${esc(id)}">${g.docs.A.o.solo?"Allein, Runde "+(g.seen+1):n?"Spiel mit "+esc(n):"Wartet auf Mitspieler"}</a><button class="quiet small" data-a="del" data-id="${esc(id)}" aria-label="Spiel ${n?"mit "+esc(n):""} von diesem Gerät entfernen">Entfernen</button></li>`}).join("")}</ul></div>`:""}
+ <form id="new"><h2>Neues Spiel</h2>${seg("solo","Wie möchtest du spielen?",[[0,"Zu zweit"],[1,"Allein"]],so)}<label class="duo">Dein Name<input type="text" id="nname" maxlength="20" ${so?"":"required"} autocomplete="given-name" value="${esc(load("mm:name",""))}"></label>
+ <div class="duo">${seg("first","Wer denkt sich zuerst den Code aus?",[["A","Ich"],["B","Die andere Person"]],o.first)}</div>
  ${seg("pos","Länge des Codes",[[4,"4 Farben"],[5,"5 Farben"]],o.pos)}
  ${seg("cols","Farben zur Auswahl",[[6,"6"],[8,"8"]],o.cols)}
  ${seg("tries","Versuche",[[8,"8"],[10,"10"],[12,"12"]],o.tries)}
@@ -289,7 +294,9 @@ function game(){
  const tray=input?`<div class="tray"><div class="cols" style="--k:${o.cols>6?4:6}">${COL.slice(0,o.cols).map((c,i)=>peg(i,"button",`id="c${i}" data-a="col" data-c="${i}" aria-label="${c[0]}"`)).join("")}</div><div class="acts"><button class="quiet" id="clr" data-a="clear">Leeren</button><button class="btn" id="go" data-a="go" ${full?"":"disabled"}>${making?"Code festlegen":"Versuch prüfen"}</button></div></div>`:"";
  const invite=ok?"":`<div class="panel extra"><h2>Mitspieler einladen</h2><p>Schick diesen Link. Wer ihn öffnet, spielt mit.</p><div class="linkbox">${esc(shareUrl())}</div><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Knackst du meinen Farbcode? Spiel mit mir Mastermind: "+shareUrl())}">Per WhatsApp</a><button class="btn alt" id="copy" data-a="copy">Link kopieren</button></div></div>`;
  const sc=s=>`<div>${s===me?"":`<span class="dot ${on?"on":""}" role="img" aria-label="${on?"online":"nicht online"}"></span>`}<span class="n">${s===me?"Du":ok?esc(nm(s)):"Noch frei"}</span><b aria-label="${p[s]} Punkte">${p[s]}</b></div>`;
- return[`<div class="play"><div class="side"><div class="status"><p>Runde ${shown+1}</p><h2 aria-live="polite">${h}</h2><p>${t}</p></div>${x.over?`<button class="btn" id="next" data-a="next">Nächste Runde</button>`:""}<div class="scores">${sc(me)}${sc(you)}</div><p class="net" id="net" role="status"></p></div>${invite}
+ let best=0,won=0,all=0;if(o.solo)for(let i=0;;i++){const y=round(i);if(!y.over)break;all++;if(y.won){won++;best=Math.min(best||99,y.g.length)}}
+ const board=o.solo?`<div><span class="n">Geknackt</span><b>${won}/${all}</b></div><div><span class="n">Rekord</span><b aria-label="${best?best+" Versuche":"noch keiner"}">${best||"–"}</b></div>`:sc(me)+sc(you);
+ return[`<div class="play"><div class="side"><div class="status"><p>Runde ${shown+1}</p><h2 aria-live="polite">${h}</h2><p>${t}</p></div>${x.over?`<button class="btn" id="next" data-a="next">Nächste Runde</button>`:""}<div class="scores">${board}</div><p class="net" id="net" role="status"></p></div>${invite}
  <div class="case">${top}${rows}<div class="key"><span><i class="x"></i>richtiger Platz</span><span><i></i>nur richtige Farbe</span></div>${tray}</div></div>`,title];
 }
 
@@ -310,14 +317,15 @@ const act={
  go(){const n=opt().pos,r=current(),x=round(r),s=Array.from({length:n},(_,i)=>R.draft[i]??"").join("");if(s.length!==n||R.seen<r)return;
   const mk=x.m===R.me;if(mk?x.code:!x.code)return;R.draft=[];R.sel=0;
   write(d=>{if(mk)d.r[r]=s;else(d.r[r]=d.r[r]||[]).push(s)})},
- next(){R.seen++;R.draft=[];R.sel=0;saveRoom();render();scrollTo(0,0)},
+ next(){R.seen++;R.draft=[];R.sel=0;if(opt().solo)deal();saveRoom();render();scrollTo(0,0)},
  async copy(e){try{await navigator.clipboard.writeText(shareUrl());e.textContent="Kopiert"}catch{e.textContent="Bitte Link oben markieren"}}
 };
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)act[b.dataset.a](b)});
+document.addEventListener("change",e=>{if(e.target.name==="solo")$("nname").required=e.target.value==="0"});
 document.addEventListener("submit",e=>{e.preventDefault();
- if(e.target.id==="new"){const f=new FormData(e.target),name=clean($("nname").value);if(!name)return;
-  const o={first:f.get("first"),pos:+f.get("pos"),cols:+f.get("cols"),tries:+f.get("tries"),dup:+f.get("dup")};store("mm:o",o);store("mm:name",name);
-  const id=hex(crypto.getRandomValues(new Uint8Array(16)));store("mm:g:"+id,{me:"A",docs:{A:{v:1,name,o,r:{}}},seen:0,draft:[],t:Date.now()});location.hash=id;scrollTo(0,0)}
+ if(e.target.id==="new"){const f=new FormData(e.target),solo=+f.get("solo"),name=clean($("nname").value);if(!name&&!solo)return;
+  const o={first:f.get("first"),pos:+f.get("pos"),cols:+f.get("cols"),tries:+f.get("tries"),dup:+f.get("dup"),solo};store("mm:o",o);if(name)store("mm:name",name);
+  const id=hex(crypto.getRandomValues(new Uint8Array(16)));store("mm:g:"+id,{me:"A",docs:{A:{v:1,name:name||"Du",o,r:{}},...(solo?{B:{v:1,name:"Computer",r:{}}}:{})},seen:0,draft:[],t:Date.now()});location.hash=id;scrollTo(0,0)}
  if(e.target.id==="joinf"){const name=clean($("jname").value);if(!name||R.docs.B)return;store("mm:name",name);R.me="B";R.docs.B={v:1,name,r:{}};saveRoom();render();R.links.forEach(push);hello(true);scrollTo(0,0)}
 });
 function route(){const id=location.hash.slice(1);if(/^[0-9a-f]{32}$/.test(id)){if(R?.id!==id)enter(id)}else{if(R){hello(false,false);const l=R.links;setTimeout(()=>l.forEach(x=>x.close()),300)}R=null;render()}}
