@@ -29,10 +29,9 @@ h1,h2,h3,p{margin:0}
 h1{font-size:clamp(38px,9vw,56px);line-height:1;font-weight:600}
 h2{font-size:28px;line-height:1.1;font-weight:600}
 header{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;gap:6px;padding:10px 16px;max-width:1040px;margin:auto}
-header b{font-size:22px;font-weight:600;margin-right:auto}
+header[hidden]{display:none}
 .quiet{background:none;border:0;min-height:44px;padding:0 10px;border-radius:10px;font-weight:500;white-space:nowrap}
 .quiet:hover{background:#0001}
-#bsym{padding:0 8px}#bsym[aria-pressed=true]{background:var(--ink);color:#fff}
 main{max-width:1040px;margin:auto;padding:4px 16px 32px}
 .btn{min-height:52px;padding:10px 22px;border:0;border-radius:14px;background:var(--btn);color:#fff;font-weight:600;font-size:18px;box-shadow:0 4px 0 #0b3184;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0b3184}
@@ -40,13 +39,32 @@ main{max-width:1040px;margin:auto;padding:4px 16px 32px}
 .btn.alt{background:var(--paper);color:var(--ink);box-shadow:0 4px 0 #3b86bd}
 .row{display:flex;flex-wrap:wrap;gap:12px}
 .row>.btn{flex:1 1 180px}
-#bhome:not([hidden]){display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;margin-right:auto;border:0;border-radius:14px;background:var(--paper);font-weight:600;box-shadow:0 3px 0 #3b86bd}
+#bhome,#bmenu{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;margin-right:auto;border:0;border-radius:14px;background:var(--paper);font-weight:600;box-shadow:0 3px 0 #3b86bd}
+#bmenu{margin:0;padding:0 16px}#bmenu[hidden]{display:none}
 /* Start */
+#app.hub{max-width:none;padding:0 0 32px}
+.top0{background:var(--case);color:#fff;border-radius:0 0 34px 34px;overflow:hidden;position:relative;padding:34px 20px 128px;text-align:center}
+.top0 h1{font-size:clamp(44px,13vw,76px)}.top0 p{font-size:19px;margin-top:8px;color:#cfe0f7}
+.balls{position:absolute;bottom:0;left:50%;width:min(100%,560px);height:0;transform:translateX(-50%)}
+.ball{position:absolute;border-radius:50%;width:var(--s);height:var(--s);left:var(--x);bottom:var(--y);background:radial-gradient(circle at 34% 28%,#fffb 0 6%,#fff0 28%),radial-gradient(circle at 42% 38%,var(--c) 45%,color-mix(in srgb,var(--c) 55%,#000) 100%);box-shadow:0 8px 0 #07142c}
+.hubin{max-width:760px;margin:-34px auto 0;padding:0 16px;position:relative;display:grid;gap:14px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mode{background:var(--btn);color:#fff;border-radius:24px;box-shadow:0 5px 0 #0b3184;padding:18px 16px;text-decoration:none;display:grid;gap:4px;align-content:start}
+.mode b{font-size:25px;font-weight:600;line-height:1.1}.mode span{line-height:1.25}
+.mode.w{background:var(--paper);color:var(--ink);box-shadow:0 5px 0 #3b86bd}
+.mode svg{height:44px;width:auto;justify-self:start;margin-bottom:6px}
+.list{background:var(--paper);border-radius:22px;overflow:hidden;display:grid}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 18px;border:0;border-top:2px solid #d5e9fa;background:none;color:inherit;text-align:left;text-decoration:none;font-weight:500}
+.item:first-child{border-top:0}.item:hover{background:#e3f1fd}.item>span{flex:1}.item small{display:block;font-size:15px;font-weight:400}
+.item::after{content:"›";font-size:26px;line-height:1}.item.v::after{content:attr(data-v);font-size:16px;background:#d5e9fa;border-radius:9px;padding:6px 12px}.item.v[aria-pressed=true]::after{background:var(--ink);color:#fff}
+.item.bad{color:#b01c14}
+.setup{max-width:560px;margin:auto;display:grid;gap:16px}
+.sum{font-size:15px}
+.win{background:#ffd43b;color:#0a1f42;border-radius:20px;padding:16px 18px;display:grid;gap:4px}
+/* Start: Beitreten */
 .home{display:grid;gap:28px;align-items:center;padding-top:8px}
 .hero{display:grid;gap:14px}
 .hero p{font-size:19px;max-width:34em}
-.toy{background:var(--case);border-radius:26px;padding:18px;box-shadow:inset 0 3px 0 var(--rim),0 8px 0 #081731;display:grid;gap:10px}
-.toy .line{pointer-events:none}
 form,.panel{display:grid;gap:16px;background:var(--paper);border-radius:22px;padding:20px}
 label,legend{font-weight:500}
 input[type=text]{width:100%;height:50px;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:0 14px;margin-top:4px}
@@ -58,10 +76,11 @@ fieldset{border:0;padding:0;margin:0}
 .seg input:checked+span{background:var(--ink);color:#fff}
 .seg input:focus-visible+span{outline:3px solid #1457b8;outline-offset:2px}
 .games{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.games li{display:flex;gap:8px;align-items:center}
-.games a{flex:1;background:#d5e9fa;color:inherit;border-radius:12px;padding:12px 14px;text-decoration:none;font-weight:500}
+.games li{display:flex;gap:4px;align-items:center}
+.games a{flex:1;background:#d5e9fa;color:inherit;border-radius:14px;padding:12px 14px;text-decoration:none;font-weight:600;font-size:18px}
+.games a.turn{background:var(--btn);color:#fff}
+.games small{display:block;font-size:15px;font-weight:400}
 .small{font-size:15px}
-#new:has(#solo1:checked) .duo{display:none}
 /* Spiel */
 .play{display:grid;gap:16px}
 .status{display:grid;gap:4px}
@@ -115,23 +134,30 @@ dialog ul{margin:0;padding-left:20px;display:grid;gap:8px}
 </style>
 </head>
 <body>
-<header><b id="brand">Mastermind</b><button id="bhome" data-a="home" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg>Startseite</button><button class="quiet" id="bsym" data-a="sym" aria-pressed="false">Zahlen</button><button class="quiet" id="brules" data-a="rules">Regeln</button></header>
+<header id="head" hidden><button id="bhome" data-a="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg>Startseite</button><button id="bmenu" data-a="menu">Menü</button></header>
 <main id="app"></main>
 <dialog id="rules"><div class="in">
 <h2 tabindex="-1" autofocus style="outline:0">So geht’s</h2>
 <ul>
-<li>Eine Person denkt sich einen geheimen Farbcode aus.</li>
-<li>Die andere rät. Nach jedem Versuch erscheinen kleine Stifte als Hinweis.</li>
+<li>Eine Person denkt sich einen geheimen Farbcode aus, die andere rät. Danach wird getauscht.</li>
+<li>Nach jedem Versuch erscheinen kleine Stifte als Hinweis.</li>
 <li><b>Rot</b>: richtige Farbe am richtigen Platz.</li>
 <li><b>Weiß</b>: richtige Farbe, aber am falschen Platz.</li>
 <li>Die Reihenfolge der Stifte verrät nicht, welche Farbe gemeint ist.</li>
 </ul>
 <div class="ex" id="ex"></div>
 <p>Beispiel: Oben der Code, darunter der Versuch. Rot sitzt richtig. Blau und Gelb kommen vor, aber an anderer Stelle. Violett kommt nicht vor.</p>
-<p>Punkte: Wer den Code gestellt hat, bekommt für jeden Versuch einen Punkt und einen Extrapunkt, wenn er ungelöst bleibt. Danach werden die Rollen getauscht.</p>
-<p>Allein: Der Computer denkt sich jeden Code aus, und du rätst.</p>
+<h2>Wer gewinnt?</h2>
+<p><b>Wer am Ende weniger Punkte hat, gewinnt.</b></p>
+<ul>
+<li>Beim Raten kostet jeder Versuch 1 Punkt. Nach 4 Versuchen geknackt heißt: 4 Punkte.</li>
+<li>Nicht geknackt oder aufgegeben: alle Versuche plus 1 Strafpunkt, bei 10 Versuchen also 11 Punkte.</li>
+<li>Gezählt wird nur, was fair ist: Beide müssen gleich oft geraten haben. Eine einzelne Runde am Schluss fällt weg.</li>
+</ul>
+<p>Allein denkt sich der Computer jeden Code aus. Dein Rekord ist die kleinste Zahl an Versuchen.</p>
 <button class="btn" data-a="close">Verstanden</button>
 </div></dialog>
+<dialog id="menu"><div class="in" id="mbody"></div></dialog>
 <script>
 "use strict";
 {
@@ -230,9 +256,14 @@ const opt=()=>R.docs.A.o;
 function deal(){const c=Math.min(R.seen,current()),o=opt(),b=R.docs.B.r;if(b[c])return;let s="";while(s.length<o.pos){const x=String(Math.random()*o.cols|0);if(o.dup||!s.includes(x))s+=x}b[c]=s;saveRoom()}
 const maker=r=>opt().solo?"B":(r%2===0)===(opt().first==="A")?"A":"B";
 function round(r){const m=maker(r),b=other(m),code=R.docs[m]?.r[r]||null,g=R.docs[b]?.r[r]||[],hints=code?g.map(x=>score(code,x)):[];
- const won=!!code&&g.at(-1)===code,over=!!code&&(won||g.length>=opt().tries);return{r,m,b,code,g,hints,won,over}}
-const current=()=>{let r=0;while(round(r).over)r++;return r};
-const points=()=>{const p={A:0,B:0};for(let r=0;;r++){const x=round(r);if(!x.over)return p;p[x.m]+=x.g.length+(x.won?0:1)}};
+ const won=!!code&&g.at(-1)===code,quit=!!R.docs[b]?.q?.[r],over=!!code&&(won||quit||g.length>=opt().tries);return{r,m,b,code,g,hints,won,quit,over}}
+/* Ein Spiel besteht aus mehreren Runden. e[r] = nach Runde r beendet. Danach beginnt im selben Raum die Revanche. */
+const ended=r=>!!(R.docs.A.e?.[r]||R.docs.B?.e?.[r]);
+function matches(){const ms=[],len=opt().solo?0:opt().len||0;let s=0;for(let r=0;;r++){const e=ended(r);if(!e&&!round(r).over)return{ms,s,cur:r};if(e||len&&r-s+1>=2*len){ms.push({s,e:r});s=r+1}}}
+const current=()=>matches().cur;
+const cost=x=>x.won?x.g.length:opt().tries+1;
+/* p: alle fertigen Runden, q: nur volle Durchgänge (beide haben gleich oft geraten), n: deren Anzahl */
+function tally(s,e){const p={A:0,B:0},q={A:0,B:0};let n=0,extra=false;for(let r=s;r<=e;r+=2){const a=round(r),b=r+1<=e?round(r+1):null;for(const x of[a,b])if(x?.over)p[x.b]+=cost(x);if(a.over&&b?.over){n++;q[a.b]+=cost(a);q[b.b]+=cost(b)}else if(a.over)extra=true}return{p,q,n,extra,lead:!n||q.A===q.B?null:q.A<q.B?"A":"B"}}
 const nm=s=>R.docs[s]?.name||"Deine Mitspielerin";
 
 /* ---------- Darstellung ---------- */
@@ -244,9 +275,9 @@ const line=(no,s,h,n,cls="")=>`<div class="line ${cls}"><span class="no">${no}</
 function net(){const e=$("net");if(!e||!R||R.docs.A?.o.solo)return;const up=R.links.some(l=>l.up);
  e.textContent=!up?"Verbindung wird aufgebaut …":R.me&&!sent()?"Wird gesendet …":""}
 
-let html="";
+let html="",V=""; // V: Unterseite der Startseite
 function render(soft){
- $("bsym").setAttribute("aria-pressed",sym);$("bhome").hidden=!R;$("brand").hidden=!!R;
+ $("head").hidden=!R&&!V;$("bmenu").hidden=!R;app.className=!R&&!V?"hub":"";
  let h,title="Mastermind";
  if(!R)h=home();
  else if(!R.docs.A)h=`<div class="panel"><h2>${R.late?"Das Spiel ist gerade nicht erreichbar":"Spiel wird geladen …"}</h2><p>${R.late?"Prüfe, ob der Link vollständig ist. Falls ja, sollte die Person, die dich eingeladen hat, das Spiel kurz öffnen. Diese Seite lädt dann von allein weiter.":"Einen Moment bitte."}</p><p class="net" id="net" role="status"></p></div>`;
@@ -262,20 +293,30 @@ function render(soft){
 /* aktive Reihe nie hinter der Farbleiste verstecken */
 function showRow(){const n=app.querySelector(".now"),t=app.querySelector(".tray");if(!n||!t)return;const d=n.getBoundingClientRect().bottom+10-t.getBoundingClientRect().top;if(d>0)scrollBy(0,d)}
 const seg=(name,lab,opts,sel)=>`<fieldset><legend>${lab}</legend><div class="seg">${opts.map(([v,t])=>`<label><input type="radio" name="${name}" id="${name}${v}" value="${v}" ${v==sel?"checked":""}><span>${t}</span></label>`).join("")}</div></fieldset>`;
+const app0=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function games(){const list=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("mm:g:")){const g=load(k,null);if(g?.docs?.A)list.push([k.slice(5),g])}}}catch{}
+ list.sort((a,b)=>b[1].t-a[1].t);
+ return list.map(([id,g])=>{const keep=R;R={...g,id};try{const m=matches(),y=other(g.me),solo=opt().solo,n=R.docs[y]?.name,x=round(m.cur),t=tally(m.s,m.cur),mine=solo||g.seen<m.cur||(x.m===g.me?!x.code:!!x.code);
+  return{id,mine,solo,name:solo?"Allein":n?"Du gegen "+n:"Einladung verschickt",info:solo?`Runde ${m.cur+1}`:(!n&&!mine?"Wartet auf Mitspieler":mine?"Du bist dran":`Warte auf ${n}`)+(n?` · Punkte ${t.p[g.me]} zu ${t.p[y]}`:"")}}catch{return null}finally{R=keep}}).filter(Boolean)}
+const two=(a,b)=>`<svg viewBox="0 0 70 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="${a}"/><circle cx="15" cy="14" r="5" fill="#fff" opacity=".7"/>${b?`<circle cx="48" cy="22" r="20" fill="${b}"/><circle cx="41" cy="14" r="5" fill="#fff" opacity=".7"/>`:""}</svg>`;
 function home(){
- const list=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("mm:g:")){const g=load(k,null);if(g?.docs?.A)list.push([k.slice(5),g])}}}catch{}
- list.sort((a,b)=>b[1].t-a[1].t);const o=load("mm:o",{pos:4,cols:6,tries:10,first:"A",dup:1});const so=o.solo||0;
- return`<div class="home"><div class="hero"><h1>Knackst du den Code?</h1><p>Zu zweit, jeder am eigenen Handy oder Computer: Starte ein Spiel und schick den Link weiter. Oder spiel allein gegen den Computer.</p>
- <div class="toy" aria-hidden="true">${line(1,"0213",[1,2],4)}${line(2,"0361",[2,1],4)}${line(3,"0351",[4,0],4)}</div></div>
- <div style="display:grid;gap:16px">${list.length?`<div class="panel"><h2>Weiterspielen</h2><ul class="games">${list.map(([id,g])=>{const n=g.docs[other(g.me)]?.name;return`<li><a href="#${esc(id)}">${g.docs.A.o.solo?"Allein, Runde "+(g.seen+1):n?"Spiel mit "+esc(n):"Wartet auf Mitspieler"}</a><button class="quiet small" data-a="del" data-id="${esc(id)}" aria-label="Spiel ${n?"mit "+esc(n):""} von diesem Gerät entfernen">Entfernen</button></li>`}).join("")}</ul></div>`:""}
- <form id="new"><h2>Neues Spiel</h2>${seg("solo","Wie möchtest du spielen?",[[0,"Zu zweit"],[1,"Allein"]],so)}<label class="duo">Dein Name<input type="text" id="nname" maxlength="20" ${so?"":"required"} autocomplete="given-name" value="${esc(load("mm:name",""))}"></label>
- <div class="duo">${seg("first","Wer denkt sich zuerst den Code aus?",[["A","Ich"],["B","Die andere Person"]],o.first)}</div>
+ if(V==="link")return`<div class="setup"><form id="open"><h2>Spiel per Link öffnen</h2><p>Für eine Einladung oder um ein Spiel von Safari oder einem anderen Gerät hier weiterzuspielen.</p><button type="button" class="btn" data-a="paste">Kopierten Link einfügen</button><label>Oder hier eintragen<input type="text" id="olink" required autocomplete="off" autocapitalize="off" spellcheck="false"></label><p id="oerr" role="alert" class="small" hidden>Das ist kein vollständiger Spiel-Link. Bitte kopiere ihn noch einmal ganz.</p><button class="btn alt">Spiel öffnen</button></form></div>`;
+ if(V){const solo=V==="allein",o={pos:4,cols:6,tries:10,first:"A",dup:1,len:3,...load("mm:o",{})};
+  return`<div class="setup"><form id="new"><h2>${solo?"Allein spielen":"Zu zweit spielen"}</h2><p>${solo?"Der Computer denkt sich den Code aus, du rätst.":"Nach dem Start bekommst du einen Link zum Verschicken."}</p>${solo?"":`<label>Dein Name<input type="text" id="nname" maxlength="20" required autocomplete="given-name" value="${esc(load("mm:name",""))}"></label>
+ ${seg("len","Wie oft soll jeder raten?",[[1,"1-mal"],[3,"3-mal"],[5,"5-mal"],[0,"Ohne Ende"]],o.len)}
+ ${seg("first","Wer denkt sich zuerst den Code aus?",[["A","Ich"],["B","Die andere Person"]],o.first)}`}
  ${seg("pos","Länge des Codes",[[4,"4 Farben"],[5,"5 Farben"]],o.pos)}
  ${seg("cols","Farben zur Auswahl",[[6,"6"],[8,"8"]],o.cols)}
  ${seg("tries","Versuche",[[8,"8"],[10,"10"],[12,"12"]],o.tries)}
  ${seg("dup","Darf eine Farbe im Code mehrfach vorkommen?",[[1,"Ja"],[0,"Nein"]],o.dup)}
- <button class="btn">Spiel starten</button></form>
- <form id="open"><h2>Einladung bekommen?</h2><label>Link hier einfügen<input type="text" id="olink" required autocomplete="off" autocapitalize="off" spellcheck="false"></label><p id="oerr" role="alert" class="small" hidden>Das ist kein vollständiger Einladungslink. Bitte kopiere ihn noch einmal ganz.</p><button class="btn alt">Einladung öffnen</button></form></div></div>`;
+ <button class="btn">Spiel starten</button></form></div>`}
+ const list=games(),B=[["#e8392f",-6,-34,96],["#ffd43b",16,16,64],["#2f7de1",34,-10,84],["#36ad55",56,20,62],["#8b46c9",70,-22,92],["#ff8a1f",91,14,70]];
+ return`<div class="top0"><h1>Mastermind</h1><p>Knackst du den Farbcode?</p><div class="balls">${B.map(([c,x,y,z])=>`<i class="ball" style="--c:${c};--x:${x}%;--y:${y+34}px;--s:${z}px"></i>`).join("")}</div></div>
+ <div class="hubin">${list.length?`<div class="panel"><h2>Weiterspielen</h2><ul class="games">${list.map(g=>`<li><a href="#${esc(g.id)}" class="${g.mine&&!g.solo?"turn":""}">${esc(g.name)}<small>${esc(g.info)}</small></a><button class="quiet small" data-a="del" data-id="${esc(g.id)}" aria-label="${esc(g.name)} von diesem Gerät entfernen">Entfernen</button></li>`).join("")}</ul></div>`:""}
+ <div class="modes"><a class="mode" id="mduo" href="#zu-zweit">${two("#ffd43b","#e8392f")}<b>Zu zweit</b><span>Per Link mit jemandem spielen</span></a><a class="mode w" id="msolo" href="#allein">${two("#2f7de1")}<b>Allein</b><span>Gegen den Computer</span></a></div>
+ <div class="list"><a class="item" id="mlink" href="#link"><span>Spiel per Link öffnen<small>${app0()&&!list.some(g=>!g.solo)?"Dein Spiel aus Safari fehlt? Hier holst du es in die App.":"Einladung annehmen oder Spiel hierher holen"}</small></span></a>
+ <button class="item" id="hrules" data-a="rules"><span>Spielregeln<small>Hinweise, Punkte und wer gewinnt</small></span></button>
+ <button class="item v" id="hsym" data-a="sym" data-v="${sym?"An":"Aus"}" aria-pressed="${sym}"><span>Zahlen auf den Farben<small>Hilft, wenn Farben ähnlich aussehen</small></span></button></div></div>`;
 }
 function join(){const b=R.docs.B;
  return`<div class="home"><div class="hero"><h1>${b?"Wer bist du?":esc(R.docs.A.name)+" fordert dich heraus"}</h1><p>${b?"Dieses Spiel hat schon zwei Personen. Wähle deinen Namen, um auf diesem Gerät weiterzuspielen.":"Knackst du den Farbcode? Gib deinen Namen ein und leg los."}</p></div>
@@ -283,36 +324,57 @@ function join(){const b=R.docs.B;
  :`<form id="joinf"><label>Dein Name<input type="text" id="jname" maxlength="20" required autocomplete="given-name" value="${esc(load("mm:name",""))}"></label><button class="btn">Mitspielen</button><button type="button" class="quiet" data-a="iam" data-s="A">Ich bin selbst ${esc(R.docs.A.name)}</button><p class="net" id="net" role="status"></p></form>`}</div>`}
 const shareUrl=()=>location.href.split("#")[0]+"#"+R.id;
 function game(){
- const o=opt(),cur=current(),shown=Math.min(R.seen,cur),x=round(shown),me=R.me,you=other(me),mk=x.m===me,ok=!!R.docs[you],p=points(),on=online();
- const making=mk&&!x.code,guessing=!mk&&x.code&&!x.over,input=making||guessing;
+ const o=opt(),M=matches(),cur=M.cur,shown=Math.min(R.seen,cur),x=round(shown),me=R.me,you=other(me),mk=x.m===me,ok=!!R.docs[you],on=online();
+ const mt=M.ms.find(m=>shown>=m.s&&shown<=m.e)||{s:M.s,e:null},fin=mt.e===shown,T=tally(mt.s,shown),p=fin?T.q:T.p;
+ const making=!fin&&mk&&!x.code,guessing=!fin&&!mk&&x.code&&!x.over,input=making||guessing;
  let h,t,title="Mastermind";
  if(x.over){const n=x.g.length,v=n===1?"einem Versuch":n+" Versuchen";
-  h=mk?(x.won?`${esc(nm(you))} hat deinen Code geknackt`:"Dein Code blieb geheim!"):(x.won?"Geknackt!":"Leider nicht geknackt");
-  t=x.won?`Gelöst nach ${v}.`:`Alle ${n} Versuche sind verbraucht.`;title="Runde vorbei"}
+  h=x.quit&&!x.won?(mk?`${esc(nm(you))} hat aufgegeben`:"Runde aufgegeben"):mk?(x.won?`${esc(nm(you))} hat deinen Code geknackt`:"Dein Code blieb geheim!"):(x.won?"Geknackt!":"Leider nicht geknackt");
+  t=(x.won?`Gelöst nach ${v}.`:x.quit?"Oben siehst du den Code.":`Alle ${n} Versuche sind verbraucht.`)+(o.solo?"":` Das macht ${cost(x)} ${cost(x)===1?"Punkt":"Punkte"} für ${mk?esc(nm(you)):"dich"}.`);title="Runde vorbei"}
+ else if(fin){h="Spiel beendet";t="Die laufende Runde wird nicht gezählt.";title="Spiel beendet"}
  else if(making){h="Denk dir einen Code aus";t=o.dup?"Farben dürfen mehrfach vorkommen.":"Jede Farbe nur einmal.";title="Du bist dran"}
  else if(mk){h=ok?`${esc(nm(you))} rät`:"Dein Code steht";t=x.hints.length?"Du siehst jeden Versuch live.":ok?"Gleich kommt der erste Versuch.":"Jetzt fehlt nur noch jemand zum Raten."}
  else if(guessing){h="Du bist dran";const l=x.hints.at(-1);t=l?`Letzter Versuch: ${l[0]} am richtigen Platz, ${l[1]} richtige Farbe am falschen Platz.`:`Du hast ${o.tries} Versuche.`;title="Du bist dran"}
  else{h=ok?`${esc(nm(you))} denkt sich einen Code aus`:"Lade jemanden ein";t=ok?"Sobald der Code steht, darfst du raten.":"Die andere Person denkt sich den ersten Code aus."}
  const n=o.pos,d=R.draft,full=d.filter(c=>c!=null).length===n;
  const slots=`<div class="pegs">${Array.from({length:n},(_,i)=>peg(d[i],"button",`id="s${i}" data-a="slot" data-i="${i}" aria-label="Platz ${i+1}: ${d[i]!=null?COL[d[i]][0]+", antippen zum Leeren":"leer"}"`,i===R.sel?"sel":"")).join("")}</div>`;
- const top=making?`<div class="line top"><span></span>${slots}<span></span></div>`:x.over||mk&&x.code?line("",x.code,null,n,"top").replace(/<div class="fb"[\s\S]*$/,"<span></span></div>")
+ const top=making?`<div class="line top"><span></span>${slots}<span></span></div>`:(x.over||fin||mk)&&x.code?line("",x.code,null,n,"top").replace(/<div class="fb"[\s\S]*$/,"<span></span></div>")
   :`<div class="line top"><span></span><div class="pegs" role="img" aria-label="Geheimer Code">${Array(n).fill('<span class="peg hid">?</span>').join("")}</div><span></span></div>`;
  let rows="";for(let i=0;i<o.tries;i++){rows+=i<x.g.length?line(i+1,x.g[i],x.hints[i],n):i===x.g.length&&guessing?`<div class="line now"><span class="no">${i+1}</span>${slots}${pins(null,n)}</div>`:line(i+1,null,null,n,"wait")}
  const tray=input?`<div class="tray"><div class="cols" style="--k:${o.cols>6?4:6}">${COL.slice(0,o.cols).map((c,i)=>peg(i,"button",`id="c${i}" data-a="col" data-c="${i}" aria-label="${c[0]}"`)).join("")}</div><div class="acts"><button class="quiet" id="clr" data-a="clear">Leeren</button><button class="btn" id="go" data-a="go" ${full?"":"disabled"}>${making?"Code festlegen":"Versuch prüfen"}</button></div></div>`:"";
  const invite=ok?"":`<div class="panel extra"><h2>Mitspieler einladen</h2><p>Schick diesen Link. Wer ihn öffnet, spielt mit.</p><div class="linkbox">${esc(shareUrl())}</div><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Knackst du meinen Farbcode? Spiel mit mir Mastermind: "+shareUrl())}">Per WhatsApp</a><button class="btn alt" id="copy" data-a="copy">Link kopieren</button></div></div>`;
- const sc=s=>`<div>${s===me?"":`<span class="dot ${on?"on":""}" role="img" aria-label="${on?"online":"nicht online"}"></span>`}<span class="n">${s===me?"Du":ok?esc(nm(s)):"Noch frei"}</span><b aria-label="${p[s]} Punkte">${p[s]}</b></div>`;
+ const sc=s=>`<div>${s===me?"":`<span class="dot ${on?"on":""}" role="img" aria-label="${on?"online":"nicht online"}"></span>`}<span class="n">${s===me?"Du":ok?esc(nm(s)):"Noch frei"}</span><b aria-label="${p[s]} Punkte">${p[s]}</b><span class="small">Pkt.</span></div>`;
  let best=0,won=0,all=0;if(o.solo)for(let i=0;;i++){const y=round(i);if(!y.over)break;all++;if(y.won){won++;best=Math.min(best||99,y.g.length)}}
  const board=o.solo?`<div><span class="n">Geknackt</span><b>${won}/${all}</b></div><div><span class="n">Rekord</span><b aria-label="${best?best+" Versuche":"noch keiner"}">${best||"–"}</b></div>`:sc(me)+sc(you);
- return[`<div class="play"><div class="side"><div class="status"><p>Runde ${shown+1}</p><h2 aria-live="polite">${h}</h2><p>${t}</p></div>${x.over?`<button class="btn" id="next" data-a="next">Nächste Runde</button>`:""}<div class="scores">${board}</div><p class="net" id="net" role="status"></p></div>${invite}
+ const who=s=>s===me?"Du":esc(nm(s)),wins=s=>M.ms.filter(m=>m.e<=shown&&tally(m.s,m.e).lead===s).length;
+ const final=fin?`<div class="win"><h2>${T.lead?T.lead===me?"Du gewinnst das Spiel!":esc(nm(you))+" gewinnt das Spiel":T.n?"Unentschieden!":"Kein Gewinner"}</h2><p>${T.n?`Du ${T.q[me]} Punkte, ${esc(nm(you))} ${T.q[you]} Punkte. Weniger Punkte gewinnt.`:"Dafür hätte jeder mindestens einmal raten müssen."}${T.n&&T.extra?" Die letzte Runde zählt nicht, weil ihr sonst nicht gleich oft geraten hättet.":""}</p><p class="small">Gewonnene Spiele: Du ${wins(me)}, ${esc(nm(you))} ${wins(you)}</p></div>`:"";
+ const lead=o.solo||fin||!ok?"":`<p class="sum">Weniger Punkte gewinnt. ${T.extra?"Der Vergleich kommt, wenn beide gleich oft geraten haben.":T.lead?(T.lead===me?"Gerade führst du.":`Gerade führt ${esc(nm(you))}.`):T.n?"Gerade steht es unentschieden.":""}</p>`;
+ const next=fin?`<button class="btn" id="next" data-a="next">Revanche</button>`:x.over?`<div class="row"><button class="btn" id="next" data-a="next">Nächste Runde</button>${o.solo||shown<cur-1?"":`<button class="btn alt" data-a="askend">Spiel beenden</button>`}</div>`:"";
+ return[`<div class="play"><div class="side"><div class="status"><p>Runde ${shown-mt.s+1}${o.len&&!o.solo?" von "+2*o.len:""}</p><h2 aria-live="polite">${h}</h2><p>${t}</p></div>${final}${next}<div class="scores">${board}</div>${lead}<p class="net" id="net" role="status"></p></div>${invite}
  <div class="case">${top}${rows}<div class="key"><span><i class="x"></i>richtiger Platz</span><span><i></i>nur richtige Farbe</span></div>${tray}</div></div>`,title];
 }
 
 /* ---------- Bedienung ---------- */
+function openLink(){const m=$("olink").value.match(/#([0-9a-f]{32})(?![0-9a-z])/i);if(m){location.hash=m[1].toLowerCase();scrollTo(0,0)}else $("oerr").hidden=false}
 const clean=s=>s.trim().slice(0,20);
 const act={
- sym(){sym=!sym;store("mm:sym",sym);render()},
- rules(){$("ex").innerHTML=line("","0213",null,4)+line("","0521",[1,2],4);$("rules").showModal()},
- close(){$("rules").close()},
+ sym(e){sym=!sym;store("mm:sym",sym);render();if(e.closest("#menu"))act.menu()},
+ rules(){$("menu").close();$("ex").innerHTML=line("","0213",null,4)+line("","0521",[1,2],4);$("rules").showModal();$("rules").scrollTop=0},
+ menu(){const g=R?.docs.A&&R.me,m=g&&matches(),sh=g&&Math.min(R.seen,m.cur),x=g&&round(sh),fin=g&&m.ms.some(q=>q.e===sh),duo=g&&!opt().solo;
+  $("mbody").innerHTML=`<h2 tabindex="-1" autofocus style="outline:0">Menü</h2><div class="list" style="margin:0 -18px"><button class="item" data-a="rules"><span>Spielregeln<small>Hinweise, Punkte und wer gewinnt</small></span></button>
+  <button class="item v" data-a="sym" data-v="${sym?"An":"Aus"}" aria-pressed="${sym}"><span>Zahlen auf den Farben</span></button>
+  ${duo?`<button class="item" data-a="copy2"><span id="c2t" role="status">Link zu diesem Spiel kopieren<small>Zum Weiterspielen in der App: dort „Spiel per Link öffnen“ wählen</small></span></button>`:""}
+  ${g&&!fin&&x.code&&!x.over&&x.m!==R.me?`<button class="item bad" id="mquit" data-a="askquit"><span>Runde aufgeben<small>Zeigt den Code${duo?`, kostet ${opt().tries+1} Punkte`:""}</small></span></button>`:""}
+  ${duo&&!fin&&R.docs.B?`<button class="item bad" id="mend" data-a="askend"><span>Spiel beenden<small>Zeigt, wer gewonnen hat</small></span></button>`:""}</div><button class="btn" data-a="close">Zurück zum Spiel</button>`;
+  if(!$("menu").open)$("menu").showModal()},
+ ask(t,p,a,b){$("mbody").innerHTML=`<h2 tabindex="-1" autofocus style="outline:0">${t}</h2><p>${p}</p><div class="row"><button class="btn" id="yes" data-a="${a}">${b}</button><button class="btn alt" data-a="close">Weiterspielen</button></div>`;if(!$("menu").open)$("menu").showModal()},
+ askquit(){act.ask("Runde aufgeben?",opt().solo?"Der Code wird gezeigt und die Runde gilt als nicht geknackt.":`Der Code wird gezeigt und du bekommst ${opt().tries+1} Punkte.`,"quit","Ja, aufgeben")},
+ askend(){act.ask("Spiel beenden?","Das Spiel endet für euch beide, und das Ergebnis wird angezeigt. Eine angefangene Runde zählt nicht. Danach könnt ihr eine Revanche starten.","end","Ja, beenden")},
+ quit(){act.close();const r=current(),x=round(r);if(x.m===R.me||!x.code||R.seen<r)return;R.draft=[];R.sel=0;write(d=>{(d.q=d.q||{})[r]=1})},
+ end(){act.close();const r=current();R.seen=r;R.draft=[];R.sel=0;write(d=>{(d.e=d.e||{})[r]=1});scrollTo(0,0)},
+ async copy2(){let t="Kopiert. Öffne jetzt die App und wähle „Spiel per Link öffnen“.";try{await navigator.clipboard.writeText(shareUrl())}catch{t=shareUrl()}$("c2t").textContent=t},
+ async paste(){try{$("olink").value=await navigator.clipboard.readText()}catch{$("olink").focus();return}openLink()},
+ close(){$("rules").close();$("menu").close()},
  home(){location.hash=""},
  del(e){if(e.dataset.sure){try{localStorage.removeItem("mm:g:"+e.dataset.id)}catch{}render()}else{e.dataset.sure=1;e.textContent="Wirklich?"}},
  iam(e){R.me=e.dataset.s;R.seen=current();saveRoom();render();hello(true)},
@@ -328,16 +390,20 @@ const act={
  async copy(e){try{await navigator.clipboard.writeText(shareUrl());e.textContent="Kopiert"}catch{e.textContent="Bitte Link oben markieren"}}
 };
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)act[b.dataset.a](b)});
-document.addEventListener("change",e=>{if(e.target.name==="solo")$("nname").required=e.target.value==="0"});
+for(const d of["menu","rules"])$(d).addEventListener("click",e=>{if(e.target===$(d))$(d).close()});
 document.addEventListener("submit",e=>{e.preventDefault();
- if(e.target.id==="new"){const f=new FormData(e.target),solo=+f.get("solo"),name=clean($("nname").value);if(!name&&!solo)return;
-  const o={first:f.get("first"),pos:+f.get("pos"),cols:+f.get("cols"),tries:+f.get("tries"),dup:+f.get("dup"),solo};store("mm:o",o);if(name)store("mm:name",name);
+ if(e.target.id==="new"){const f=new FormData(e.target),solo=V==="allein"?1:0,name=clean($("nname")?.value||load("mm:name",""));if(!name&&!solo)return;
+  const o={...load("mm:o",{}),...(solo?{}:{first:f.get("first"),len:+f.get("len")}),pos:+f.get("pos"),cols:+f.get("cols"),tries:+f.get("tries"),dup:+f.get("dup"),solo};store("mm:o",o);if(name)store("mm:name",name);
   const id=hex(crypto.getRandomValues(new Uint8Array(16)));store("mm:g:"+id,{me:"A",docs:{A:{v:1,name:name||"Du",o,r:{}},...(solo?{B:{v:1,name:"Computer",r:{}}}:{})},seen:0,draft:[],t:Date.now()});location.hash=id;scrollTo(0,0)}
- if(e.target.id==="open"){const m=$("olink").value.match(/#([0-9a-f]{32})(?![0-9a-z])/i);if(m){location.hash=m[1].toLowerCase();scrollTo(0,0)}else $("oerr").hidden=false}
+ if(e.target.id==="open")openLink();
  if(e.target.id==="joinf"){const name=clean($("jname").value);if(!name||R.docs.B)return;store("mm:name",name);R.me="B";R.docs.B={v:1,name,r:{}};saveRoom();render();R.links.forEach(push);hello(true);scrollTo(0,0)}
 });
-function route(){const id=location.hash.slice(1);if(/^[0-9a-f]{32}$/.test(id)){if(R?.id!==id)enter(id)}else{if(R){hello(false,false);const l=R.links;setTimeout(()=>l.forEach(x=>x.close()),300)}R=null;render()}}
+function route(){const id=location.hash.slice(1),old=V;V=["zu-zweit","allein","link"].includes(id)?id:"";$("menu").close();$("rules").close();if(V!==old||!id)scrollTo(0,0);if(/^[0-9a-f]{32}$/.test(id)){if(R?.id!==id)enter(id)}else{if(R){hello(false,false);const l=R.links;setTimeout(()=>l.forEach(x=>x.close()),300)}R=null;render()}}
 addEventListener("hashchange",route);route();
+/* Neue Version vorhanden? Dann beim Öffnen der App von selbst neu laden. */
+const VERSION="5";
+async function update(){if(document.hidden||document.activeElement?.tagName==="INPUT")return;try{const q=await fetch("version.txt",{cache:"no-store"});if(!q.ok)return;const v=(await q.text()).trim();if(v&&v!==VERSION&&sessionStorage.getItem("mm:up")!==v){sessionStorage.setItem("mm:up",v);await fetch("./",{cache:"reload"});location.reload()}}catch{}}
+update();document.addEventListener("visibilitychange",update);
 }
 </script>
 </body>
