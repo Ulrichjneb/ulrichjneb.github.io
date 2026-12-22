@@ -124,6 +124,7 @@ button.line{width:100%;border:0;background:none;color:inherit;text-align:inherit
 .pal label:focus-within{outline:3px solid #1457b8;outline-offset:2px}
 .pre{display:grid;gap:8px}.pre button{display:flex;align-items:center;gap:10px;min-height:48px;border:0;border-radius:12px;background:#d5e9fa;padding:6px 12px;font-weight:500;text-align:left}
 .pre button>span{flex:1}.pre i{width:17px;height:17px;border-radius:50%;box-shadow:0 0 0 1px #0a1f4255;margin-left:-6px}
+.live .f{opacity:.5;outline:2px dashed #cfe0f7;outline-offset:2px}
 .tip{font-size:16px;text-align:center}
 .acts .quiet{color:#e6f1ff;border:2px solid #40659f}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;padding:8px 6px 2px;color:#cfe0f7}
@@ -171,6 +172,8 @@ dialog ul{margin:0;padding-left:20px;display:grid;gap:8px}
 </ul>
 <h2>Farben ausblenden</h2>
 <p>Mit „Ausblenden“ streichst du Farben, die nicht vorkommen können. Auch in deinen bisherigen Versuchen werden sie blass. Du kannst es jederzeit rückgängig machen. Wer den Code gestellt hat, sieht deine ausgeblendeten Farben auch.</p>
+<h2>Live zuschauen</h2>
+<p>Wer den Code gestellt hat, sieht auch den angefangenen Versuch. Blasse Farben mit gestricheltem Rand sind noch nicht geprüft und können sich ändern.</p>
 <h2>Reihe hervorheben</h2>
 <p>Tippe auf einen früheren Versuch. Er wird gelb umrandet und erscheint zusätzlich direkt unter deinem aktuellen Versuch. Nochmal antippen hebt es auf.</p>
 <p>Allein denkt sich der Computer jeden Code aus. Dein Rekord ist die kleinste Zahl an Versuchen.</p>
@@ -253,7 +256,10 @@ async function enter(id,fresh){
  const onmsg=async(l,topic,data)=>{
   let o;try{o=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:data.slice(0,12)},key,data.slice(12))))}catch{return}
   if(R!==r)return;const slot=topic.slice(base.length);
-  if(slot==="P"){if(r.me&&o.s===other(r.me)){const was=online();r.peer=o.on?Date.now():0;if(o.on&&o.ask)hello(false);if(was!==online())render()}return}
+  if(slot==="P"){if(r.me&&o.s===other(r.me)){if(o.t&&o.t<(r.pt||0))return;r.pt=o.t||0; // derselbe Stand kommt über mehrere Vermittler, ältere verwerfen
+   r.peer=o.on?Date.now():0;const d=o.on&&o.d||null,full=d?.p?.some?.(c=>c!=null);
+   if(full||!r.live||r.live.i===o.i)r.live=full?{...d,i:o.i}:null; // ein zweites, leeres Fenster derselben Person löscht nichts
+   if(o.on&&o.ask)hello(false);if(r.docs.A)render()}return}
   if(slot!=="A"&&slot!=="B")return;
   l.seen[slot]=Math.max(l.seen[slot]||0,o.v);
   const mine=r.docs[slot];
@@ -265,7 +271,12 @@ async function enter(id,fresh){
 }
 /* schickt alles, was der Vermittler noch nicht (oder nur veraltet) hat */
 async function push(l){const r=R;if(!r?.seal||!r.links.includes(l)||!l.up)return;for(const s of["A","B"]){const d=r.docs[s];if(d&&(l.seen[s]||0)<d.v)l.pub(r.base+s,await r.seal(d),true)}}
-async function hello(ask,on=true){const r=R;if(!r?.me||!r.seal)return;const m=await r.seal({s:r.me,on,ask});r.links.forEach(l=>l.pub(r.base+"P",m,false))}
+async function hello(ask,on=true){const r=R;if(!r?.me||!r.seal)return;const m=await r.seal({s:r.me,on,ask,i:WIN,t:Date.now(),d:trying()});r.links.forEach(l=>l.pub(r.base+"P",m,false))}
+/* Live-Vorschau: nur wer rät, schickt seinen angefangenen Versuch. Ein geheimer Code wird hier nie verschickt. */
+function trying(){if(!R?.me||!R.docs.A||opt().solo)return null;const c=current(),x=round(c);if(x.m===R.me||!x.code||R.seen<c)return null;return{r:c,n:x.g.length,p:Array.from({length:opt().pos},(_,i)=>R.draft[i]??null)}}
+const WIN=Math.random().toString(36).slice(2);
+let liveT=0,liveK="";
+function share(){const k=JSON.stringify(trying());if(k===liveK)return;liveK=k;clearTimeout(liveT);liveT=setTimeout(()=>hello(false),120)}
 const online=()=>R&&Date.now()-R.peer<50000;
 const sent=()=>{const d=R.docs[R.me];return!d||R.links.some(l=>l.up&&(l.seen[R.me]||0)>=d.v)};
 function write(fn){const d=structuredClone(R.docs[R.me]);fn(d);d.v++;R.docs[R.me]=d;R.t=Date.now();saveRoom();render();R.links.forEach(push)}
@@ -306,7 +317,7 @@ function net(){const e=$("net");if(!e||!R||R.docs.A?.o.solo)return;const up=R.li
 let html="",V=""; // V: Unterseite der Startseite
 function render(soft){
  $("head").hidden=!R&&!V;$("bmenu").hidden=!R;app.className=!R&&!V?"hub":"";
- let h,title="Mastermind";
+ share();let h,title="Mastermind";
  if(!R)h=home();
  else if(!R.docs.A)h=`<div class="panel"><h2>${R.late?"Das Spiel ist gerade nicht erreichbar":"Spiel wird geladen …"}</h2><p>${R.late?"Prüfe, ob der Link vollständig ist. Falls ja, sollte die Person, die dich eingeladen hat, das Spiel kurz öffnen. Diese Seite lädt dann von allein weiter.":"Einen Moment bitte."}</p><p class="net" id="net" role="status"></p></div>`;
  else if(!R.me)h=join();
@@ -362,6 +373,7 @@ const shareUrl=()=>location.href.split("#")[0]+"#"+R.id;
 function game(){
  const o=opt(),M=matches(),cur=M.cur,shown=Math.min(R.seen,cur),x=round(shown),me=R.me,you=other(me),mk=x.m===me,ok=!!R.docs[you],on=online();
  const mt=M.ms.find(m=>shown>=m.s&&shown<=m.e)||{s:M.s,e:null},fin=mt.e===shown,T=tally(mt.s,shown),p=fin?T.q:T.p;
+ const L=R.live,lv=mk&&!fin&&!x.over&&x.code&&L?.r===shown&&L.n===x.g.length&&Array.isArray(L.p)?Array.from({length:o.pos},(_,i)=>Number.isInteger(L.p[i])&&L.p[i]>=0&&L.p[i]<o.cols?L.p[i]:null):null,typing=lv?.some(c=>c!=null);
  const making=!fin&&mk&&!x.code,guessing=!fin&&!mk&&x.code&&!x.over,input=making||guessing;
  let h,t,title="Mastermind";
  if(x.over){const n=x.g.length,v=n===1?"einem Versuch":n+" Versuchen";
@@ -369,7 +381,7 @@ function game(){
   t=(x.won?`Gelöst nach ${v}.`:x.quit?"Oben siehst du den Code.":`Alle ${n} Versuche sind verbraucht.`)+(o.solo?"":` Das macht ${cost(x)} ${cost(x)===1?"Punkt":"Punkte"} für ${mk?esc(nm(you)):"dich"}.`);title="Runde vorbei"}
  else if(fin){h="Spiel beendet";t="Die laufende Runde wird nicht gezählt.";title="Spiel beendet"}
  else if(making){h="Denk dir einen Code aus";t=o.dup?"Farben dürfen mehrfach vorkommen.":"Jede Farbe nur einmal.";title="Du bist dran"}
- else if(mk){h=ok?`${esc(nm(you))} rät`:"Dein Code steht";t=x.hints.length?"Du siehst jeden Versuch live.":ok?"Gleich kommt der erste Versuch.":"Jetzt fehlt nur noch jemand zum Raten."}
+ else if(mk){h=ok?`${esc(nm(you))} rät`:"Dein Code steht";t=typing?"Blasse Farben sind noch nicht geprüft.":x.hints.length?"Du siehst jeden Versuch live.":ok?"Gleich kommt der erste Versuch.":"Jetzt fehlt nur noch jemand zum Raten."}
  else if(guessing){h="Du bist dran";const l=x.hints.at(-1);t=l?`Letzter Versuch: ${l[0]} am richtigen Platz, ${l[1]} richtige Farbe am falschen Platz.`:`Du hast ${o.tries} Versuche.`;title="Du bist dran"}
  else{h=ok?`${esc(nm(you))} denkt sich einen Code aus`:"Lade jemanden ein";t=ok?"Sobald der Code steht, darfst du raten.":"Die andere Person denkt sich den ersten Code aus."}
  const n=o.pos,d=R.draft,full=d.filter(c=>c!=null).length===n;
@@ -377,7 +389,7 @@ function game(){
  const slots=`<div class="pegs">${Array.from({length:n},(_,i)=>peg(d[i],"button",`id="s${i}" data-a="slot" data-i="${i}" aria-label="Platz ${i+1}: ${d[i]!=null?COL[d[i]][0]+", antippen zum Leeren":"leer"}"`,(i===R.sel?"sel ":"")+(d[i]!=null&&hid.includes(d[i])?"gone":""))).join("")}</div>`;
  const top=making?`<div class="line top"><span></span>${slots}<span></span></div>`:(x.over||fin||mk)&&x.code?line("",x.code,null,n,"top").replace(/<div class="fb"[\s\S]*$/,"<span></span></div>")
   :`<div class="line top"><span></span><div class="pegs" role="img" aria-label="Geheimer Code">${Array(n).fill('<span class="peg hid">?</span>').join("")}</div><span></span></div>`;
- let rows="";for(let i=0;i<o.tries;i++){rows+=i<x.g.length?line(i+1,x.g[i],x.hints[i],n,i===mark?"mark":"",hid,`id="g${i}" data-a="mark" data-i="${i}" aria-pressed="${i===mark}"`):i===x.g.length&&guessing?`<div class="line now"><span class="no">${i+1}</span>${slots}${pins(null,n)}</div>`:line(i+1,null,null,n,"wait")}
+ let rows="";for(let i=0;i<o.tries;i++){rows+=i<x.g.length?line(i+1,x.g[i],x.hints[i],n,i===mark?"mark":"",hid,`id="g${i}" data-a="mark" data-i="${i}" aria-pressed="${i===mark}"`):i===x.g.length&&guessing?`<div class="line now"><span class="no">${i+1}</span>${slots}${pins(null,n)}</div>`:typing&&i===x.g.length?`<div class="line now live" id="live"><span class="no">${i+1}</span><div class="pegs" role="img" aria-label="Noch nicht geprüft: ${lv.map(c=>c==null?"leer":COL[c][0]).join(", ")}">${lv.map(c=>peg(c)).join("")}</div>${pins(null,n)}</div>`:line(i+1,null,null,n,"wait")}
  const tray=input?`<div class="tray ${hm?"hide":""}">${hm?`<p class="tip" role="status">Tippe auf eine Farbe, um sie aus- oder wieder einzublenden.${o.solo?"":` ${ok?esc(nm(you)):"Die andere Person"} sieht das auch.`}</p>`:mark>=0?`<div class="pin">${line(mark+1,x.g[mark],x.hints[mark],n,"",hid)}</div>`:""}<div class="cols" style="--k:${o.cols>6?4:6}">${COL.slice(0,o.cols).map((c,i)=>peg(i,"button",`id="c${i}" data-a="col" data-c="${i}" aria-label="${c[0]}${hid.includes(i)?", ausgeblendet":""}" ${hm?`aria-pressed="${hid.includes(i)}"`:hid.includes(i)?"disabled":""}`,hid.includes(i)?"off":"")).join("")}</div><div class="acts">${hm?`${hid.length?`<button class="quiet" id="hall" data-a="showall">Alle einblenden</button>`:""}<button class="btn" id="hmode" data-a="hmode">Fertig</button>`:`<button class="quiet" id="clr" data-a="clear">Leeren</button>${guessing?`<button class="quiet" id="hmode" data-a="hmode">Ausblenden</button>`:""}<button class="btn" id="go" data-a="go" ${full?"":"disabled"}>${making?"Code festlegen":"Prüfen"}</button>`}</div></div>`:"";
  const invite=ok?"":`<div class="panel extra"><h2>Mitspieler einladen</h2><p>Schick diesen Link. Wer ihn öffnet, spielt mit.</p><div class="linkbox">${esc(shareUrl())}</div><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Knackst du meinen Farbcode? Spiel mit mir Mastermind: "+shareUrl())}">Per WhatsApp</a><button class="btn alt" id="copy" data-a="copy">Link kopieren</button></div></div>`;
  const sc=s=>`<div>${s===me?"":`<span class="dot ${on?"on":""}" role="img" aria-label="${on?"online":"nicht online"}"></span>`}<span class="n">${s===me?"Du":ok?esc(nm(s)):"Noch frei"}</span><b aria-label="${p[s]} Punkte">${p[s]}</b><span class="small">Pkt.</span></div>`;
@@ -446,7 +458,7 @@ document.addEventListener("submit",e=>{e.preventDefault();
 function route(){const id=location.hash.slice(1),old=V;V=["zu-zweit","allein","link"].includes(id)?id:"";$("menu").close();$("rules").close();$("cols").close();if(V!==old||!id)scrollTo(0,0);if(/^[0-9a-f]{32}$/.test(id)){if(R?.id!==id)enter(id)}else{if(R){hello(false,false);const l=R.links;setTimeout(()=>l.forEach(x=>x.close()),300)}R=null;render()}}
 addEventListener("hashchange",route);route();
 /* Neue Version vorhanden? Dann beim Öffnen der App von selbst neu laden. */
-const VERSION="8";
+const VERSION="9";
 async function update(){if(document.hidden||document.activeElement?.tagName==="INPUT")return;try{const q=await fetch("version.txt",{cache:"no-store"});if(!q.ok)return;const v=(await q.text()).trim();if(v&&v!==VERSION&&sessionStorage.getItem("mm:up")!==v){sessionStorage.setItem("mm:up",v);await fetch("./",{cache:"reload"});location.reload()}}catch{}}
 update();document.addEventListener("visibilitychange",update);
 }
