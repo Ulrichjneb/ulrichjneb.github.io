@@ -112,6 +112,18 @@ fieldset{border:0;padding:0;margin:0}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts .btn{flex:1 1 auto;padding-inline:14px}.acts .quiet{min-height:52px;border-radius:14px}
 .off{opacity:.3}.hide .off{opacity:.5}.off::after{content:"";position:absolute;inset:-3px;background:linear-gradient(45deg,#0000 46%,#fff 46% 54%,#0000 54%)}.off:disabled{cursor:default}
 .gone{opacity:.25}
+button.line{width:100%;border:0;background:none;color:inherit;text-align:inherit}
+.line.mark{background:#ffd43b2e;box-shadow:inset 0 0 0 3px #ffd43b}
+.pin{border-radius:14px;box-shadow:inset 0 0 0 3px #ffd43b;background:#ffd43b2e}
+.notes{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#1a3565;border-radius:14px;padding:10px 12px;margin-top:8px}
+.notes div{display:flex;flex-wrap:wrap;gap:10px}.notes .peg{width:30px;height:30px;opacity:.5}
+.pal{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pal label{position:relative;display:grid;justify-items:center;gap:4px;background:var(--case);color:#fff;border-radius:16px;padding:12px 4px 8px;font-size:15px}
+.pal .peg{width:48px;height:48px}
+.pal input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
+.pal label:focus-within{outline:3px solid #1457b8;outline-offset:2px}
+.pre{display:grid;gap:8px}.pre button{display:flex;align-items:center;gap:10px;min-height:48px;border:0;border-radius:12px;background:#d5e9fa;padding:6px 12px;font-weight:500;text-align:left}
+.pre button>span{flex:1}.pre i{width:17px;height:17px;border-radius:50%;box-shadow:0 0 0 1px #0a1f4255;margin-left:-6px}
 .tip{font-size:16px;text-align:center}
 .acts .quiet{color:#e6f1ff;border:2px solid #40659f}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;padding:8px 6px 2px;color:#cfe0f7}
@@ -158,16 +170,23 @@ dialog ul{margin:0;padding-left:20px;display:grid;gap:8px}
 <li>Gezählt wird nur, was fair ist: Beide müssen gleich oft geraten haben. Eine einzelne Runde am Schluss fällt weg.</li>
 </ul>
 <h2>Farben ausblenden</h2>
-<p>Mit „Ausblenden“ streichst du Farben, die nicht vorkommen können. Auch in deinen bisherigen Versuchen werden sie blass. Das ist deine private Notiz und jederzeit rückgängig zu machen.</p>
+<p>Mit „Ausblenden“ streichst du Farben, die nicht vorkommen können. Auch in deinen bisherigen Versuchen werden sie blass. Du kannst es jederzeit rückgängig machen. Wer den Code gestellt hat, sieht deine ausgeblendeten Farben auch.</p>
+<h2>Reihe hervorheben</h2>
+<p>Tippe auf einen früheren Versuch. Er wird gelb umrandet und erscheint zusätzlich direkt unter deinem aktuellen Versuch. Nochmal antippen hebt es auf.</p>
 <p>Allein denkt sich der Computer jeden Code aus. Dein Rekord ist die kleinste Zahl an Versuchen.</p>
 <button class="btn" data-a="close">Verstanden</button>
 </div></dialog>
+<dialog id="cols"><div class="in"><h2 tabindex="-1" autofocus style="outline:0">Farben anpassen</h2><p>Tippe auf eine Kugel und wähle deine Farbe. Das gilt nur für dich auf diesem Gerät.</p><div class="pal" id="pal"></div><p class="small" id="palw" role="status"></p><div class="pre" id="pre"></div><button class="btn" data-a="close">Fertig</button></div></dialog>
 <dialog id="menu"><div class="in" id="mbody"></div></dialog>
 <script>
 "use strict";
 {
 /* ---------- Farben und Regeln ---------- */
-const COL=[["Rot","#e8392f","#fff"],["Gelb","#ffd43b","#2a1512"],["Blau","#2f7de1","#fff"],["Grün","#36ad55","#08240f"],["Weiß","#f7f3ea","#2a1512"],["Violett","#8b46c9","#fff"],["Orange","#ff8a1f","#2a1512"],["Türkis","#3fd3d6","#08302f"]];
+const BASE=[["Rot","#e8392f","#fff"],["Gelb","#ffd43b","#2a1512"],["Blau","#2f7de1","#fff"],["Grün","#36ad55","#08240f"],["Weiß","#f7f3ea","#2a1512"],["Violett","#8b46c9","#fff"],["Orange","#ff8a1f","#2a1512"],["Türkis","#3fd3d6","#08302f"]];
+const PRE=[["Standard",BASE.map(c=>c[1])],["Pastell",["#f28b94","#ffec94","#8fb8f7","#96d99b","#ffffff","#c9a3ea","#ffb870","#9af0e6"]],["Kontrast",["#d55e00","#f0e442","#0072b2","#009e73","#ffffff","#cc79a7","#e69f00","#56b4e9"]]];
+let COL=BASE; // eigene Farben gelten nur für dieses Gerät, verschickt werden nur Farbnummern
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function setPal(p){COL=BASE.map((b,i)=>{const h=/^#[0-9a-f]{6}$/i.test(p?.[i])?p[i].toLowerCase():b[1];if(h===b[1])return b;const[x,y,z]=rgb(h);return["Farbe "+(i+1),h,x*.3+y*.59+z*.11>140?"#0a1f42":"#fff"]})}
 function score(code,g){let x=0,n=0;for(let i=0;i<code.length;i++)if(code[i]===g[i])x++;for(const c of new Set(code)){const k=s=>[...s].filter(y=>y===c).length;n+=Math.min(k(code),k(g))}return[x,n-x]}
 
 /* ---------- Kleine Helfer ---------- */
@@ -213,15 +232,15 @@ class Link{
 
 /* ---------- Raum: jede Person schreibt nur ihr eigenes Blatt (A oder B) ---------- */
 let R=null; // aktueller Raum
-let sym=load("mm:sym",false);
+let sym=load("mm:sym",false);setPal(load("mm:pal",null));
 const hex=b=>[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
 const sha=async s=>new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(s)));
-const saveRoom=()=>{if(!R?.me)return;store("mm:g:"+R.id,{me:R.me,docs:R.docs,seen:R.seen,draft:R.draft,hid:R.hid,t:R.t})};
+const saveRoom=()=>{if(!R?.me)return;store("mm:g:"+R.id,{me:R.me,docs:R.docs,seen:R.seen,draft:R.draft,hid:R.hid,mark:R.mark,t:R.t})};
 
 async function enter(id,fresh){
  R?.links.forEach(l=>l.close());
  const s=fresh||load("mm:g:"+id,null)||{docs:{},seen:0,draft:[]};
- const r=R={id,me:s.me||null,docs:s.docs||{},seen:s.seen||0,draft:s.draft||[],hid:s.hid||null,hm:false,t:s.t||Date.now(),sel:0,links:[],peer:0,late:false};
+ const r=R={id,me:s.me||null,docs:s.docs||{},seen:s.seen||0,draft:s.draft||[],hid:s.hid||null,mark:s.mark||null,hm:false,t:s.t||Date.now(),sel:0,links:[],peer:0,late:false};
  for(let i=0,n=r.docs.A?.o.pos||0;i<n;i++)if(r.draft[i]==null){r.sel=i;break}
  if(fresh)saveRoom();
  if(r.docs.A?.o.solo){deal();render();return}
@@ -270,15 +289,16 @@ const current=()=>matches().cur;
 const cost=x=>x.won?x.g.length:opt().tries+1;
 /* p: alle fertigen Runden, q: nur volle Durchgänge (beide haben gleich oft geraten), n: deren Anzahl */
 function tally(s,e){const p={A:0,B:0},q={A:0,B:0};let n=0,extra=false;for(let r=s;r<=e;r+=2){const a=round(r),b=r+1<=e?round(r+1):null;for(const x of[a,b])if(x?.over)p[x.b]+=cost(x);if(a.over&&b?.over){n++;q[a.b]+=cost(a);q[b.b]+=cost(b)}else if(a.over)extra=true}return{p,q,n,extra,lead:!n||q.A===q.B?null:q.A<q.B?"A":"B"}}
-/* Private Notiz: ausgeblendete Farben der laufenden Runde. Bleibt nur auf diesem Gerät. */
-const hidden=r=>R.hid?.r===r?R.hid.c:[];
+/* Ausgeblendete Farben der laufenden Runde stehen im Blatt der ratenden Person, damit beide sie sehen. (R.hid: alter, privater Stand) */
+const hidden=(r,s)=>{const h=R.docs[s]?.h||(s===R.me?R.hid:null);return h?.r===r?h.c:[]};
+const setHidden=c=>{const r=current();write(d=>{d.h={r,c}})};
 const nm=s=>R.docs[s]?.name||"Deine Mitspielerin";
 
 /* ---------- Darstellung ---------- */
 const peg=(c,tag="span",at="",cls="")=>{const f=c!=null&&c!=="",k=f?COL[c]:null;return`<${tag} class="peg ${f?"f":""} ${cls}" ${f?`style="--c:${k[1]};--t:${k[2]}"`:""} ${at}>${f&&sym?+c+1:""}</${tag}>`};
 const pins=(h,n)=>{const a=[...Array(h?h[0]:0).fill("x"),...Array(h?h[1]:0).fill("o")];while(a.length<n)a.push("");return`<div class="fb" style="--k:${n>4?3:2}" ${h?`role="img" aria-label="${h[0]} am richtigen Platz, ${h[1]} richtige Farbe am falschen Platz"`:'aria-hidden="true"'}>${a.map(x=>`<i class="${x}"></i>`).join("")}</div>`};
 const names=s=>[...s].map(c=>COL[c][0]).join(", ");
-const line=(no,s,h,n,cls="",hid=[])=>`<div class="line ${cls}"><span class="no">${no}</span><div class="pegs" ${s?`role="img" aria-label="${names(s)}"`:""}>${Array.from({length:n},(_,i)=>peg(s?s[i]:null,"span","",s&&hid.includes(+s[i])?"gone":"")).join("")}</div>${pins(h,n)}</div>`;
+const line=(no,s,h,n,cls="",hid=[],at="")=>`<${at?"button":"div"} class="line ${cls}" ${at}><span class="no">${no}</span><div class="pegs" ${s?`role="img" aria-label="${names(s)}"`:""}>${Array.from({length:n},(_,i)=>peg(s?s[i]:null,"span","",s&&hid.includes(+s[i])?"gone":"")).join("")}</div>${pins(h,n)}</${at?"button":"div"}>`;
 
 function net(){const e=$("net");if(!e||!R||R.docs.A?.o.solo)return;const up=R.links.some(l=>l.up);
  e.textContent=!up?"Verbindung wird aufgebaut …":R.me&&!sent()?"Wird gesendet …":""}
@@ -301,6 +321,13 @@ function render(soft){
 /* aktive Reihe nie hinter der Farbleiste verstecken */
 function showRow(){const n=app.querySelector(".now"),t=app.querySelector(".tray");if(!n||!t)return;const d=n.getBoundingClientRect().bottom+10-t.getBoundingClientRect().top;if(d>0)scrollBy(0,d)}
 const seg=(name,lab,opts,sel)=>`<fieldset><legend>${lab}</legend><div class="seg">${opts.map(([v,t])=>`<label><input type="radio" name="${name}" id="${name}${v}" value="${v}" ${v==sel?"checked":""}><span>${t}</span></label>`).join("")}</div></fieldset>`;
+function palette(){
+ $("pal").innerHTML=COL.map((c,i)=>`<label>${peg(i)}<span>${i+1}</span><input type="color" id="k${i}" data-i="${i}" value="${c[1]}" aria-label="Farbe ${i+1} ändern"></label>`).join("");
+ $("pre").innerHTML=PRE.map(([n,p],i)=>`<button data-a="preset" data-i="${i}" id="pre${i}"><span>${n}</span>${p.map(c=>`<i style="background:${c}"></i>`).join("")}</button>`).join("");warn()}
+function warn(){const far=(a,b)=>Math.hypot(...rgb(a).map((v,i)=>v-rgb(b)[i])),bad=[];
+ COL.forEach((a,i)=>{COL.forEach((b,j)=>{if(j>i&&far(a[1],b[1])<50)bad.push(`${i+1} und ${j+1} sehen sich sehr ähnlich.`)});if(far(a[1],"#07142c")<50)bad.push(`${i+1} sieht fast aus wie ein leeres Feld.`)});
+ $("palw").textContent=bad.join(" ")||"Die Farben 7 und 8 kommen nur in Spielen mit 8 Farben vor."}
+$("pal").addEventListener("input",e=>{const i=+e.target.dataset.i,p=COL.map(c=>c[1]);p[i]=e.target.value;setPal(p);store("mm:pal",p);const b=e.target.parentNode.querySelector(".peg");b.style.setProperty("--c",COL[i][1]);b.style.setProperty("--t",COL[i][2]);warn();render()});
 const app0=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 function games(){const list=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("mm:g:")){const g=load(k,null);if(g?.docs?.A)list.push([k.slice(5),g])}}}catch{}
  list.sort((a,b)=>b[1].t-a[1].t);
@@ -324,6 +351,7 @@ function home(){
  <div class="modes"><a class="mode" id="mduo" href="#zu-zweit">${two("#ffd43b","#e8392f")}<b>Zu zweit</b><span>Per Link mit jemandem spielen</span></a><a class="mode w" id="msolo" href="#allein">${two("#2f7de1")}<b>Allein</b><span>Gegen den Computer</span></a></div>
  <div class="list"><a class="item" id="mlink" href="#link"><span>Spiel per Link öffnen<small>${app0()&&!list.some(g=>!g.solo)?"Dein Spiel aus Safari fehlt? Hier holst du es in die App.":"Einladung annehmen oder Spiel hierher holen"}</small></span></a>
  <button class="item" id="hrules" data-a="rules"><span>Spielregeln<small>Hinweise, Punkte und wer gewinnt</small></span></button>
+ <button class="item" id="hcols" data-a="cols"><span>Farben anpassen<small>Nur für dich, auf diesem Gerät</small></span></button>
  <button class="item v" id="hsym" data-a="sym" data-v="${sym?"An":"Aus"}" aria-pressed="${sym}"><span>Zahlen auf den Farben<small>Hilft, wenn Farben ähnlich aussehen</small></span></button></div></div>`;
 }
 function join(){const b=R.docs.B;
@@ -345,12 +373,12 @@ function game(){
  else if(guessing){h="Du bist dran";const l=x.hints.at(-1);t=l?`Letzter Versuch: ${l[0]} am richtigen Platz, ${l[1]} richtige Farbe am falschen Platz.`:`Du hast ${o.tries} Versuche.`;title="Du bist dran"}
  else{h=ok?`${esc(nm(you))} denkt sich einen Code aus`:"Lade jemanden ein";t=ok?"Sobald der Code steht, darfst du raten.":"Die andere Person denkt sich den ersten Code aus."}
  const n=o.pos,d=R.draft,full=d.filter(c=>c!=null).length===n;
- if(!guessing)R.hm=false;const hid=guessing?hidden(cur):[],hm=R.hm;
+ if(!guessing)R.hm=false;const hid=!fin&&!x.over&&x.code?hidden(shown,x.b):[],hm=R.hm,mark=R.mark?.r===shown&&R.mark.i<x.g.length?R.mark.i:-1;
  const slots=`<div class="pegs">${Array.from({length:n},(_,i)=>peg(d[i],"button",`id="s${i}" data-a="slot" data-i="${i}" aria-label="Platz ${i+1}: ${d[i]!=null?COL[d[i]][0]+", antippen zum Leeren":"leer"}"`,(i===R.sel?"sel ":"")+(d[i]!=null&&hid.includes(d[i])?"gone":""))).join("")}</div>`;
  const top=making?`<div class="line top"><span></span>${slots}<span></span></div>`:(x.over||fin||mk)&&x.code?line("",x.code,null,n,"top").replace(/<div class="fb"[\s\S]*$/,"<span></span></div>")
   :`<div class="line top"><span></span><div class="pegs" role="img" aria-label="Geheimer Code">${Array(n).fill('<span class="peg hid">?</span>').join("")}</div><span></span></div>`;
- let rows="";for(let i=0;i<o.tries;i++){rows+=i<x.g.length?line(i+1,x.g[i],x.hints[i],n,"",hid):i===x.g.length&&guessing?`<div class="line now"><span class="no">${i+1}</span>${slots}${pins(null,n)}</div>`:line(i+1,null,null,n,"wait")}
- const tray=input?`<div class="tray ${hm?"hide":""}">${hm?`<p class="tip" role="status">Tippe auf eine Farbe, um sie aus- oder wieder einzublenden.</p>`:""}<div class="cols" style="--k:${o.cols>6?4:6}">${COL.slice(0,o.cols).map((c,i)=>peg(i,"button",`id="c${i}" data-a="col" data-c="${i}" aria-label="${c[0]}${hid.includes(i)?", ausgeblendet":""}" ${hm?`aria-pressed="${hid.includes(i)}"`:hid.includes(i)?"disabled":""}`,hid.includes(i)?"off":"")).join("")}</div><div class="acts">${hm?`${hid.length?`<button class="quiet" id="hall" data-a="showall">Alle einblenden</button>`:""}<button class="btn" id="hmode" data-a="hmode">Fertig</button>`:`<button class="quiet" id="clr" data-a="clear">Leeren</button>${guessing?`<button class="quiet" id="hmode" data-a="hmode">Ausblenden</button>`:""}<button class="btn" id="go" data-a="go" ${full?"":"disabled"}>${making?"Code festlegen":"Prüfen"}</button>`}</div></div>`:"";
+ let rows="";for(let i=0;i<o.tries;i++){rows+=i<x.g.length?line(i+1,x.g[i],x.hints[i],n,i===mark?"mark":"",hid,`id="g${i}" data-a="mark" data-i="${i}" aria-pressed="${i===mark}"`):i===x.g.length&&guessing?`<div class="line now"><span class="no">${i+1}</span>${slots}${pins(null,n)}</div>`:line(i+1,null,null,n,"wait")}
+ const tray=input?`<div class="tray ${hm?"hide":""}">${hm?`<p class="tip" role="status">Tippe auf eine Farbe, um sie aus- oder wieder einzublenden.${o.solo?"":` ${ok?esc(nm(you)):"Die andere Person"} sieht das auch.`}</p>`:mark>=0?`<div class="pin">${line(mark+1,x.g[mark],x.hints[mark],n,"",hid)}</div>`:""}<div class="cols" style="--k:${o.cols>6?4:6}">${COL.slice(0,o.cols).map((c,i)=>peg(i,"button",`id="c${i}" data-a="col" data-c="${i}" aria-label="${c[0]}${hid.includes(i)?", ausgeblendet":""}" ${hm?`aria-pressed="${hid.includes(i)}"`:hid.includes(i)?"disabled":""}`,hid.includes(i)?"off":"")).join("")}</div><div class="acts">${hm?`${hid.length?`<button class="quiet" id="hall" data-a="showall">Alle einblenden</button>`:""}<button class="btn" id="hmode" data-a="hmode">Fertig</button>`:`<button class="quiet" id="clr" data-a="clear">Leeren</button>${guessing?`<button class="quiet" id="hmode" data-a="hmode">Ausblenden</button>`:""}<button class="btn" id="go" data-a="go" ${full?"":"disabled"}>${making?"Code festlegen":"Prüfen"}</button>`}</div></div>`:"";
  const invite=ok?"":`<div class="panel extra"><h2>Mitspieler einladen</h2><p>Schick diesen Link. Wer ihn öffnet, spielt mit.</p><div class="linkbox">${esc(shareUrl())}</div><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Knackst du meinen Farbcode? Spiel mit mir Mastermind: "+shareUrl())}">Per WhatsApp</a><button class="btn alt" id="copy" data-a="copy">Link kopieren</button></div></div>`;
  const sc=s=>`<div>${s===me?"":`<span class="dot ${on?"on":""}" role="img" aria-label="${on?"online":"nicht online"}"></span>`}<span class="n">${s===me?"Du":ok?esc(nm(s)):"Noch frei"}</span><b aria-label="${p[s]} Punkte">${p[s]}</b><span class="small">Pkt.</span></div>`;
  let best=0,won=0,all=0;if(o.solo)for(let i=0;;i++){const y=round(i);if(!y.over)break;all++;if(y.won){won++;best=Math.min(best||99,y.g.length)}}
@@ -360,7 +388,7 @@ function game(){
  const lead=o.solo||fin||!ok?"":`<p class="sum">Weniger Punkte gewinnt. ${T.extra?"Der Vergleich kommt, wenn beide gleich oft geraten haben.":T.lead?(T.lead===me?"Gerade führst du.":`Gerade führt ${esc(nm(you))}.`):T.n?"Gerade steht es unentschieden.":""}</p>`;
  const next=fin?`<button class="btn" id="next" data-a="next">Revanche</button>`:x.over?`<div class="row"><button class="btn" id="next" data-a="next">Nächste Runde</button>${o.solo||shown<cur-1?"":`<button class="btn alt" data-a="askend">Spiel beenden</button>`}</div>`:"";
  return[`<div class="play"><div class="side"><div class="status"><p>Runde ${shown-mt.s+1}${o.len&&!o.solo?" von "+2*o.len:""}</p><h2 aria-live="polite">${h}</h2><p>${t}</p></div>${final}${next}<div class="scores">${board}</div>${lead}<p class="net" id="net" role="status"></p></div>${invite}
- <div class="case">${top}${rows}<div class="key"><span><i class="x"></i>richtiger Platz</span><span><i></i>nur richtige Farbe</span></div>${tray}</div></div>`,title];
+ <div class="case">${top}${rows}<div class="key"><span><i class="x"></i>richtiger Platz</span><span><i></i>nur richtige Farbe</span>${x.g.length?"<span>Reihe antippen zum Hervorheben</span>":""}</div>${mk&&hid.length?`<div class="notes"><span>${esc(nm(you))} hat ausgeblendet:</span><div>${hid.map(c=>peg(c,"span",`role="img" aria-label="${COL[c][0]}"`,"off")).join("")}</div></div>`:""}${tray}</div></div>`,title];
 }
 
 /* ---------- Bedienung ---------- */
@@ -368,9 +396,10 @@ function openLink(){const m=$("olink").value.match(/#([0-9a-f]{32})(?![0-9a-z])/
 const clean=s=>s.trim().slice(0,20);
 const act={
  sym(e){sym=!sym;store("mm:sym",sym);render();if(e.closest("#menu"))act.menu()},
- rules(){$("menu").close();$("ex").innerHTML=line("","0213",null,4)+line("","0521",[1,2],4);$("rules").showModal();$("rules").scrollTop=0},
+ rules(){$("menu").close();const mine=COL;COL=BASE;$("ex").innerHTML=line("","0213",null,4)+line("","0521",[1,2],4);COL=mine;$("rules").showModal();$("rules").scrollTop=0},
  menu(){const g=R?.docs.A&&R.me,m=g&&matches(),sh=g&&Math.min(R.seen,m.cur),x=g&&round(sh),fin=g&&m.ms.some(q=>q.e===sh),duo=g&&!opt().solo;
   $("mbody").innerHTML=`<h2 tabindex="-1" autofocus style="outline:0">Menü</h2><div class="list" style="margin:0 -18px"><button class="item" data-a="rules"><span>Spielregeln<small>Hinweise, Punkte und wer gewinnt</small></span></button>
+  <button class="item" id="mcols" data-a="cols"><span>Farben anpassen</span></button>
   <button class="item v" data-a="sym" data-v="${sym?"An":"Aus"}" aria-pressed="${sym}"><span>Zahlen auf den Farben</span></button>
   ${duo?`<button class="item" data-a="copy2"><span id="c2t" role="status">Link zu diesem Spiel kopieren<small>Zum Weiterspielen in der App: dort „Spiel per Link öffnen“ wählen</small></span></button>`:""}
   ${g&&!fin&&x.code&&!x.over&&x.m!==R.me?`<button class="item bad" id="mquit" data-a="askquit"><span>Runde aufgeben<small>Zeigt den Code${duo?`, kostet ${opt().tries+1} Punkte`:""}</small></span></button>`:""}
@@ -383,15 +412,18 @@ const act={
  end(){act.close();const r=current();R.seen=r;R.draft=[];R.sel=0;write(d=>{(d.e=d.e||{})[r]=1});scrollTo(0,0)},
  async copy2(){let t="Kopiert. Öffne jetzt die App und wähle „Spiel per Link öffnen“.";try{await navigator.clipboard.writeText(shareUrl())}catch{t=shareUrl()}$("c2t").textContent=t},
  async paste(){try{$("olink").value=await navigator.clipboard.readText()}catch{$("olink").focus();return}openLink()},
- close(){$("rules").close();$("menu").close()},
+ close(){$("rules").close();$("menu").close();$("cols").close()},
  home(){location.hash=""},
  del(e){if(e.dataset.sure){try{localStorage.removeItem("mm:g:"+e.dataset.id)}catch{}render()}else{e.dataset.sure=1;e.textContent="Wirklich?"}},
  iam(e){R.me=e.dataset.s;R.seen=current();saveRoom();render();hello(true)},
  slot(e){const i=+e.dataset.i;if(R.draft[i]!=null)R.draft[i]=null;R.sel=i;saveRoom();render()},
  hmode(){R.hm=!R.hm;render()},
- showall(){R.hid=null;saveRoom();render()},
+ showall(){setHidden([])},
+ mark(e){const r=Math.min(R.seen,current()),i=+e.dataset.i,y=scrollY;R.mark=R.mark?.r===r&&R.mark.i===i?null:{r,i};saveRoom();render();scrollTo(0,y)},
+ cols(){$("menu").close();palette();$("cols").showModal()},
+ preset(e){const p=PRE[e.dataset.i][1];setPal(p);store("mm:pal",p);palette();render()},
  col(e){const c=+e.dataset.c;
-  if(R.hm){const k=current(),h=hidden(k);R.hid={r:k,c:h.includes(c)?h.filter(y=>y!==c):[...h,c]};saveRoom();render();return}
+  if(R.hm){const h=hidden(current(),R.me);setHidden(h.includes(c)?h.filter(y=>y!==c):[...h,c]);return}
   const n=opt().pos,x=round(Math.min(R.seen,current()));
   if(!x.code&&!opt().dup){const j=R.draft.indexOf(c);if(j>=0)R.draft[j]=null}
   R.draft[R.sel]=c;for(let k=1;k<=n;k++){const i=(R.sel+k)%n;if(R.draft[i]==null){R.sel=i;break}}saveRoom();render()},
@@ -403,7 +435,7 @@ const act={
  async copy(e){try{await navigator.clipboard.writeText(shareUrl());e.textContent="Kopiert"}catch{e.textContent="Bitte Link oben markieren"}}
 };
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)act[b.dataset.a](b)});
-for(const d of["menu","rules"])$(d).addEventListener("click",e=>{if(e.target===$(d))$(d).close()});
+for(const d of["menu","rules","cols"])$(d).addEventListener("click",e=>{if(e.target===$(d))$(d).close()});
 document.addEventListener("submit",e=>{e.preventDefault();
  if(e.target.id==="new"){const f=new FormData(e.target),solo=V==="allein"?1:0,name=clean($("nname")?.value||load("mm:name",""));if(!name&&!solo)return;
   const o={...load("mm:o",{}),...(solo?{}:{first:f.get("first"),len:+f.get("len")}),pos:+f.get("pos"),cols:+f.get("cols"),tries:+f.get("tries"),dup:+f.get("dup"),solo};store("mm:o",o);if(name)store("mm:name",name);
@@ -411,10 +443,10 @@ document.addEventListener("submit",e=>{e.preventDefault();
  if(e.target.id==="open")openLink();
  if(e.target.id==="joinf"){const name=clean($("jname").value);if(!name||R.docs.B)return;store("mm:name",name);R.me="B";R.docs.B={v:1,name,r:{}};saveRoom();render();R.links.forEach(push);hello(true);scrollTo(0,0)}
 });
-function route(){const id=location.hash.slice(1),old=V;V=["zu-zweit","allein","link"].includes(id)?id:"";$("menu").close();$("rules").close();if(V!==old||!id)scrollTo(0,0);if(/^[0-9a-f]{32}$/.test(id)){if(R?.id!==id)enter(id)}else{if(R){hello(false,false);const l=R.links;setTimeout(()=>l.forEach(x=>x.close()),300)}R=null;render()}}
+function route(){const id=location.hash.slice(1),old=V;V=["zu-zweit","allein","link"].includes(id)?id:"";$("menu").close();$("rules").close();$("cols").close();if(V!==old||!id)scrollTo(0,0);if(/^[0-9a-f]{32}$/.test(id)){if(R?.id!==id)enter(id)}else{if(R){hello(false,false);const l=R.links;setTimeout(()=>l.forEach(x=>x.close()),300)}R=null;render()}}
 addEventListener("hashchange",route);route();
 /* Neue Version vorhanden? Dann beim Öffnen der App von selbst neu laden. */
-const VERSION="7";
+const VERSION="8";
 async function update(){if(document.hidden||document.activeElement?.tagName==="INPUT")return;try{const q=await fetch("version.txt",{cache:"no-store"});if(!q.ok)return;const v=(await q.text()).trim();if(v&&v!==VERSION&&sessionStorage.getItem("mm:up")!==v){sessionStorage.setItem("mm:up",v);await fetch("./",{cache:"reload"});location.reload()}}catch{}}
 update();document.addEventListener("visibilitychange",update);
 }
